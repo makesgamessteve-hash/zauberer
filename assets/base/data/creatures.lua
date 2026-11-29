@@ -40,7 +40,7 @@ return {
     id = "hare", products = { raw_meat = 3, hide = 1 }, stamina = 15, activity = "twilight", name = "Brown hare", length = 0.6, mass = 4, walk = 1.2, run = 14,
     diet = "herbivore", sight = 80, hearing = 160, smell = 80,
     health = 12, aggression = 0, fear_of_fire = 1.0, fear_of_player = 1.0,
-    color = { 0.6, 0.48, 0.32 },
+    color = { 0.62, 0.56, 0.46 }, -- (grey-brown: apart from the earth mana colour)
     density = 40, habitat = { open = 1, forest = 0.5, dry = 0.3, cold = 0.4 }, growth = 2.0,
   },
   {

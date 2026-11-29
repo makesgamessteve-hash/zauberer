@@ -181,6 +181,17 @@ class InsectSpriteTest(unittest.TestCase):
         self.assertIn("frames = 112", lua)
 
 
+    def test_sprites_are_palette_colours(self):
+        # spec: art-generators: Palette-only sprites
+        palette = set(read_png(BASE / "palettes" / "base.png")[2][0])
+        sprites = sorted((BASE / "sprites").glob("*.png"))
+        self.assertGreaterEqual(len(sprites), 10)
+        for path in sprites:
+            with self.subTest(sprite=path.name):
+                _, _, rows = read_png(path)
+                off = {px[:3] for row in rows for px in row if px[3] >= 128 and px[:3] + (255,) not in palette}
+                self.assertFalse(off, "shown texels off the palette: %s" % sorted(off)[:3])
+
     def test_kit_textures_are_palette_colours(self):
         # spec: art-generators: Palette-only kit
         import json

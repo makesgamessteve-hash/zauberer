@@ -6,7 +6,24 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from pngw import write_png  # noqa: E402
+from pngw import write_png as _write_png  # noqa: E402
+from gen_palette import PALETTE as BASE_PALETTE  # noqa: E402
+
+
+def _nearest(rgb):
+    best, best_d = BASE_PALETTE[0], None
+    for p in BASE_PALETTE:
+        d = (p[0] - rgb[0]) ** 2 + (p[1] - rgb[1]) ** 2 + (p[2] - rgb[2]) ** 2
+        if best_d is None or d < best_d:
+            best, best_d = p, d
+    return best
+
+
+def write_png(path, width, height, pixels):
+    """Writes a sprite sheet with every texel that shows (alpha of a half or more: sprites are
+    alpha-tested) snapped to its nearest base-palette colour (style guide FX-1, PAL-1)."""
+    snapped = [[(_nearest(px[:3]) + (px[3],)) if px[3] >= 128 else px for px in row] for row in pixels]
+    _write_png(path, width, height, snapped)
 
 FRAME = 16
 FRAMES = 4
