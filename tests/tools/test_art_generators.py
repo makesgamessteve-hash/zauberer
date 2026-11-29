@@ -166,6 +166,21 @@ class InsectSpriteTest(unittest.TestCase):
                 self.assertIn('"sprites/%s.png"' % name, credits)
 
 
+    def test_people_sprites(self):
+        # spec: art-generators: People sprites
+        width, height, rows = read_png(BASE / "sprites" / "person.png")
+        self.assertEqual((width, height), (16 * 16, 32 * 7), "16 x 32 frames: 8 directions x 2 steps x 7 families")
+        palette = {tuple(px[:3]) for px in read_png(BASE / "palettes" / "base.png")[2][0]}
+        opaque = {tuple(px[:3]) for row in rows for px in row if px[3] == 255}
+        self.assertTrue(opaque <= palette, "people use palette colours only: %s" % sorted(opaque - palette)[:3])
+        self.assertTrue(all(px[3] in (0, 255) for row in rows for px in row), "alpha is all or nothing")
+        for f in range(16 * 7):  # every frame has a figure
+            x0, y0 = (f % 16) * 16, (f // 16) * 32
+            self.assertTrue(any(rows[y][x][3] for y in range(y0, y0 + 32) for x in range(x0, x0 + 16)), f)
+        lua = (BASE / "sprites" / "person.lua").read_text(encoding="utf-8")
+        self.assertIn("frames = 112", lua)
+
+
 class PaletteTest(ArtTestCase):
     def test_palette_size(self):
         # spec: art-generators: Palette size

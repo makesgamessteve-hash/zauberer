@@ -188,45 +188,197 @@ def insects(out_dir):
             7, 4, (0.1, 0.06), "A butterfly.")
 
 
-PERSON = ["....hhh.....",
-          "...hfffh....",
-          "...ffeff....",
-          "....fff.....",
-          "..cccccccc..",
-          ".cccbccbccc.",
-          ".cccbccbccc.",
-          ".f.cccccc.f.",
-          "...cccccc...",
-          "...cccccc...",
-          "...ccc.ccc..",
-          "...cc...cc..",
-          "...ss...ss.."]
-ROBES = [(150, 30, 40), (40, 50, 120), (40, 140, 150), (190, 150, 60)]
+# People (style guide CHR-1): 16 x 32 pixel frames (1.7 m), eight directions (0 facing the viewer,
+# then clockwise seen from above by 45 degrees) and two step frames, one dress per style family;
+# all colours from the base palette. Sheet: one row per family, 16 frames per row.
+PERSON_W, PERSON_H = 16, 32
+W, H = PERSON_W, PERSON_H
+PAL = {  # palette entries by name (hex from assets/base/palettes/base.png)
+    "ink": "#191931", "skin": "#a58c63", "skin_d": "#7b5a3a", "white": "#e6efef", "cream": "#efdeb5",
+    "lapis": "#21318c", "lapis_l": "#314abd", "saffron": "#f7b529", "ochre": "#bd8431", "walnut": "#5a4229",
+    "madder": "#a52131", "madder_d": "#731029", "turq": "#21948c", "turq_d": "#106b6b", "crimson": "#c5423a",
+    "indigo": "#21214a", "sand": "#dec594", "marigold": "#f7b529", "vermilion": "#c5423a", "jade": "#42bdad",
+    "jade_d": "#21948c", "straw": "#d6a552", "ink2": "#292929", "grey": "#7b7b73", "felt": "#c5ad7b",
+    "boot": "#422921", "brown": "#7b5a3a", "olive": "#636329", "hair": "#291910",
+}
+FAMILIES = ["persianate", "arabian", "anatolian", "steppe", "maghreb", "subcontinent", "far_east"]
+# Per family: headwear kind, its colours, garment kind (robe to the ankles or tunic and trousers), colours.
+DRESS = {
+    "persianate": dict(head="turban", hc=("white", "cream"), garment="robe", main="lapis", shade="indigo",
+                       trim="saffron", legs="walnut"),
+    "arabian": dict(head="cloth", hc=("white", "madder"), garment="robe", main="white", shade="sand",
+                    trim="walnut", legs="sand"),
+    "anatolian": dict(head="fez", hc=("madder", "madder_d"), garment="tunic", main="cream", shade="sand",
+                      trim="walnut", legs="indigo"),
+    "steppe": dict(head="felt", hc=("felt", "brown"), garment="coat", main="turq", shade="turq_d",
+                   trim="crimson", legs="boot"),
+    "maghreb": dict(head="hood", hc=("indigo", "cream"), garment="robe", main="indigo", shade="ink",
+                    trim="cream", legs="indigo"),
+    "subcontinent": dict(head="turban", hc=("marigold", "ochre"), garment="tunic", main="vermilion",
+                         shade="madder", trim="saffron", legs="white"),
+    "far_east": dict(head="conical", hc=("straw", "ochre"), garment="tunic", main="jade", shade="jade_d",
+                     trim="ink", legs="ink2"),
+}
+VIEWS = ["front", "front3", "side", "back3", "back"]  # facing the viewer .. away; the other side mirrored
+
+
+def person(fam, view, step):
+    d = DRESS[fam]
+    g = [[None] * W for _ in range(H)]
+
+    def px(x, y, c):
+        if 0 <= x < W and 0 <= y < H:
+            g[y][x] = c
+
+    def rect(x0, y0, x1, y1, c):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                px(x, y, c)
+
+    side = view == "side"
+    three = view in ("front3", "back3")
+    back = view in ("back", "back3")
+    cx = 8
+    # Body: shoulders at row 11, down to the hem.
+    half = 3 if side else (4 if three else 5)
+    bottom = 28 if d["garment"] == "robe" else (25 if d["garment"] == "coat" else 21)
+    # Legs (trousers) from under the hem to row 30, feet at 31; a step spreads them.
+    top = bottom + 1
+    if side:
+        if step:
+            rect(5, top, 6, 30, d["legs"])
+            rect(9, top, 10, 30, d["legs"])
+            rect(4, 31, 6, 31, "boot")
+            rect(9, 31, 11, 31, "boot")
+        else:
+            rect(7, top, 8, 30, d["legs"])
+            rect(7, 31, 9, 31, "boot")
+    else:
+        sp = 1 if step else 0
+        rect(cx - 3 - sp, top, cx - 1 - sp, 30, d["legs"])
+        rect(cx + sp, top, cx + 2 + sp, 30, d["legs"])
+        rect(cx - 3 - sp, 31, cx - 1 - sp, 31, "boot")
+        rect(cx + sp, 31, cx + 2 + sp, 31, "boot")
+    for y in range(11, bottom + 1):
+        w = half + (y - 11) * (2 if d["garment"] == "robe" else 1) // 10
+        rect(cx - w, y, cx + w - 1, y, d["main"])
+        px(cx - w, y, d["shade"])  # the shaded edge
+        if side or three:
+            px(cx + w - 1, y, d["shade"])
+    # Trim: a sash at the waist, a hem band, a front opening.
+    rect(cx - half, 18, cx + half - 1, 18, d["trim"])
+    if not back and not side:
+        for y in range(12, bottom + 1):
+            px(cx - 1 if view == "front" else cx, y, d["shade"] if y != 18 else d["trim"])
+    if d["garment"] != "tunic":
+        rect(cx - half - 1, bottom, cx + half, bottom, d["trim"])
+    # Arms (skin hands at the ends).
+    if side:
+        swing = 1 if step else 0
+        rect(cx - 1 + swing, 12, cx + swing, 20, d["shade"])
+        rect(cx - 1 + swing, 21, cx + swing, 21, "skin")
+    else:
+        rect(cx - half - 1, 12, cx - half - 1, 20, d["shade"])
+        px(cx - half - 1, 21, "skin")
+        rect(cx + half, 12, cx + half, 20, d["shade"])
+        px(cx + half, 21, "skin")
+    # Head (rows 4-10): skin, eyes, profile nose; hair behind.
+    hx0, hx1 = (cx - 2, cx + 2) if side else (cx - 3, cx + 2)
+    rect(hx0, 4, hx1, 10, "hair" if back and not three else "skin")
+    if view == "back3":
+        rect(hx0, 4, hx1 - 2, 10, "hair")
+    if not back:
+        if side:
+            px(hx1, 7, "skin")
+            px(hx1 + 1, 7, "skin")
+            px(hx1 - 1, 6, "ink")  # nose, an eye
+        elif three:
+            px(cx - 1, 6, "ink")
+            px(cx + 1, 6, "ink")
+            px(hx1 + 1, 7, "skin")
+        else:
+            px(cx - 2, 6, "ink")
+            px(cx + 1, 6, "ink")
+        rect(hx0 + 1, 10, hx1 - 1, 10, "skin_d")  # the chin's shade
+    rect(cx - 1, 11, cx, 11, "skin_d")  # neck
+    # Headwear.
+    h, a = d["hc"]
+    kind = d["head"]
+    if kind == "turban":
+        rect(hx0 - 1, 2, hx1 + 1, 5, h)
+        rect(hx0, 1, hx1, 1, h)
+        for x in range(hx0 - 1, hx1 + 2, 2):
+            px(x, 3, a)
+    elif kind == "cloth":
+        rect(hx0 - 1, 2, hx1 + 1, 4, h)
+        rect(hx0 - 1, 5, hx0 - 1, 12, h)
+        rect(hx1 + 1, 5, hx1 + 1, 12, h)
+        if back:
+            rect(hx0, 5, hx1, 12, h)
+        rect(hx0 - 1, 3, hx1 + 1, 3, a)
+    elif kind == "fez":
+        rect(cx - 2, 1, cx + 1, 4, h)
+        rect(cx - 2, 4, cx + 1, 4, a)
+        px(cx + 1, 1, "ink")
+    elif kind == "felt":
+        rect(hx0 - 1, 3, hx1 + 1, 4, a)
+        rect(hx0, 1, hx1, 2, h)
+        px(cx - 1, 0, h)
+        px(cx, 0, h)
+    elif kind == "hood":
+        rect(hx0 - 1, 2, hx1 + 1, 4, h)
+        rect(hx0 - 1, 5, hx0 - 1, 11, h)
+        rect(hx1 + 1, 5, hx1 + 1, 11, h)
+        if back:
+            rect(hx0, 4, hx1, 11, h)
+        px(cx - 1, 1, h)
+        px(cx, 1, h)
+    elif kind == "conical":
+        rect(cx - 7, 4, cx + 6, 4, h)
+        rect(cx - 5, 3, cx + 4, 3, h)
+        rect(cx - 3, 2, cx + 2, 2, h)
+        rect(cx - 1, 1, cx, 1, a)
+        rect(cx - 7, 4, cx - 7, 4, a)
+        rect(cx + 6, 4, cx + 6, 4, a)
+    return g
+
+
+def frame(fam, direction, step):
+    """direction 0..7: 0 facing the viewer, then clockwise by 45 degrees seen from above."""
+    view = VIEWS[direction] if direction <= 4 else VIEWS[8 - direction]
+    g = person(fam, view, step)
+    if direction > 4:  # the other side: mirrored
+        g = [list(reversed(row)) for row in g]
+    return g
+
+
 
 
 def people(out_dir):
-    """A person in four robe colours, one frame each, for the people of the
-    settlements (sprites/person.*)."""
-    w, h = len(PERSON[0]), len(PERSON)
-    width = w * len(ROBES)
-    pixels = [[(0, 0, 0, 0)] * width for _ in range(h)]
-    for k, robe in enumerate(ROBES):
-        sash = tuple(min(255, c + 70) for c in robe)
-        colours = {"h": (40, 30, 25), "f": (180, 130, 95), "e": (40, 25, 20), "c": robe, "b": sash,
-                   "s": (90, 60, 40)}
-        for y in range(h):
-            for x in range(w):
-                ch = PERSON[y][x]
-                if ch != ".":
-                    pixels[y][k * w + x] = colours[ch] + (255,)
-    write_png(os.path.join(out_dir, "person.png"), width, h, pixels)
+    """The people of the settlements (sprites/person.*): per style family, eight directions and two
+    step frames each; frame = family * 16 + direction * 2 + step."""
+    rgb = {k: tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) for k, v in PAL.items()}
+    width, height = W * 16, H * len(FAMILIES)
+    pixels = [[(0, 0, 0, 0)] * width for _ in range(height)]
+    for r, fam in enumerate(FAMILIES):
+        for direction in range(8):
+            for step in range(2):
+                g = frame(fam, direction, step)
+                for y in range(H):
+                    for x in range(W):
+                        if g[y][x]:
+                            pixels[r * H + y][(direction * 2 + step) * W + x] = rgb[g[y][x]] + (255,)
+    write_png(os.path.join(out_dir, "person.png"), width, height, pixels)
     with open(os.path.join(out_dir, "person.lua"), "w", encoding="utf-8") as fh:
         fh.write("-- SPDX-License-Identifier: CC-BY-4.0\n")
-        fh.write("-- Generated by tools/gen/gen_sprites.py. Do not edit. A person in four robe colours.\n")
+        fh.write("-- Generated by tools/gen/gen_sprites.py. Do not edit. People of the seven style families:\n")
+        fh.write("-- frame = family * 16 + direction * 2 + step (direction 0 faces the viewer).\n")
         fh.write("return {\n")
         fh.write('  texture = "sprites/person.png",\n')
-        fh.write("  frame_width = %d,\n  frame_height = %d,\n  frames = %d,\n  fps = 1,\n" % (w, h, len(ROBES)))
+        fh.write("  frame_width = %d,\n  frame_height = %d,\n  frames = %d,\n  fps = 1,\n"
+                 % (W, H, 16 * len(FAMILIES)))
         fh.write("  pivot = { 0.5, 0.0 },\n  size = { 0.9, 1.7 },\n")
+        fh.write("  families = { %s },\n" % ", ".join('"%s"' % f for f in FAMILIES))
         fh.write("}\n")
 
 
