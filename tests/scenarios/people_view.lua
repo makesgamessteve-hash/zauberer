@@ -27,6 +27,7 @@ local function place(away)
     local q = plan.people[i]
     local at = world.move(spot, 0, i * 1.5 - 3, away and 500 or 0, 0)
     q.pos, q.goal = at, world.move(at, 0, 0, 0, 0)
+    q.heading = -math.pi / 2 -- (facing west, towards the camera and the carpet: seen from the front)
   end
 end
 game.camera_override = function()
@@ -38,7 +39,7 @@ local function sample()
   local size = render.capture("internal")
   local px = {}
   for y = size.height * 2 // 5, size.height * 4 // 5, 2 do
-    for x = size.width * 2 // 5, size.width * 3 // 5, 2 do
+    for x = size.width * 3 // 10, size.width * 7 // 10, 2 do -- (the three of them)
       local r, g, b = render.pixel(x, y)
       px[#px + 1] = r * 65536 + g * 256 + b
     end
