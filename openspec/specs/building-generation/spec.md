@@ -53,3 +53,10 @@ The walker SHALL be stopped by walls, windows and closed doors, stand on floors 
 #### Scenario: Seamless interiors
 - **WHEN** the heir walks at a closed front door, opens it, walks in and on, takes from a container and the game is saved
 - **THEN** the door stops them, then they are inside on the floor, the back wall holds, the things are taken once, and the open door is in the save
+
+### Requirement: Ornament and drums
+Every building SHALL carry its style family's ornament as a band under the eaves of its outer walls, and the domes of the persianate, anatolian, subcontinent and steppe families SHALL stand on a drum; this decor SHALL be visual only, kept apart from the building's pieces (their indices, floors, blocking, integrity and fire unchanged) and gone with the piece it hangs on.
+
+#### Scenario: Ornament and drums
+- **WHEN** a home is generated for each style family
+- **THEN** it has its family's band on the outer walls, a drum under its domes where the family raises one, decor items that hang on its pieces, and the same pieces in the same order as without decor

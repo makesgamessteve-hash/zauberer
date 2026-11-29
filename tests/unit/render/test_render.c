@@ -564,7 +564,7 @@ static void test_ui_quads_and_frames(void) {
   for (int i = 0; i < 20; ++i) {
     zb_render_draw_quad(w.r, 0, (float)i * 6, 0, 5, 5, 0, 0, 1, 1, tint);
   }
-  zb_render_draw_quad(w.r, 0, 0, 0, 0, 5, 0, 0, 1, 1, tint); /* empty: nothing */
+  zb_render_draw_quad(w.r, 0, 0, 0, 0, 5, 0, 0, 1, 1, tint);   /* empty: nothing */
   zb_render_draw_quad(w.r, 999, 0, 0, 5, 5, 0, 0, 1, 1, tint); /* no such texture */
   zb_render_end(w.r);
   TEST_ASSERT_EQUAL_size_t(20, zb_render_get_stats(w.r)->ui_quads);
@@ -599,8 +599,8 @@ static void test_ui_quads_and_frames(void) {
   /* A frame smaller than its corners: the corners only, cut to fit. */
   zb_render_begin(w.r, 640, 360);
   zb_render_draw_nine(w.r, tex, 0, 0, 16, 16, 6, 6, 6, 6, 0, 0, 9, 9, tint);
-  zb_render_draw_nine(w.r, tex, 0, 0, 0, 0, 2, 2, 2, 2, 20, 0, 9, 9, tint); /* the whole texture */
-  zb_render_draw_nine(w.r, tex, 0, 0, 16, 16, 6, 6, 6, 6, 0, 0, 0, 9, tint);  /* empty */
+  zb_render_draw_nine(w.r, tex, 0, 0, 0, 0, 2, 2, 2, 2, 20, 0, 9, 9, tint);  /* the whole texture */
+  zb_render_draw_nine(w.r, tex, 0, 0, 16, 16, 6, 6, 6, 6, 0, 0, 0, 9, tint); /* empty */
   zb_render_draw_nine(w.r, 999, 0, 0, 16, 16, 6, 6, 6, 6, 0, 0, 9, 9, tint); /* no such texture */
   zb_render_end(w.r);
   TEST_ASSERT_EQUAL_size_t(4 * 6 + 9 * 6, ui_vertex_count(&w));
@@ -619,7 +619,7 @@ static void test_ui_clipping(void) {
   }
   zb_render_pop_clip(w.r);
   zb_render_pop_clip(w.r);
-  zb_render_pop_clip(w.r); /* (one too many: nothing) */
+  zb_render_pop_clip(w.r);                                        /* (one too many: nothing) */
   zb_render_draw_quad(w.r, 0, 300, 300, 4, 4, 0, 0, 1, 1, white); /* unclipped again */
   for (int i = 0; i < 20; ++i) {
     zb_render_push_clip(w.r, 0, 0, 10, 10);

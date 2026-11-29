@@ -85,7 +85,7 @@ static void test_readable_night(void) {
   zb_daylight_compute(&c, 12.0 * ZB_DAY_SECONDS, &g_origin, eye, &night_new);
   TEST_ASSERT_TRUE(luma(night_new.ambient) >= 0.12f);
   TEST_ASSERT_TRUE(luma(night_full.ambient) >= 0.18f);
-  TEST_ASSERT_TRUE(night_new.ambient.z > night_new.ambient.x); /* night blue */
+  TEST_ASSERT_TRUE(night_new.ambient.z > night_new.ambient.x);                             /* night blue */
   TEST_ASSERT_TRUE(noon.atmosphere.horizon.x / noon.atmosphere.horizon.z > 0.72f / 0.88f); /* a warm haze */
 }
 

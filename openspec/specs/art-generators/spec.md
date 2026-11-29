@@ -128,3 +128,17 @@ Every terrain layer SHALL read as patches and clumps rather than single-texel gr
 #### Scenario: Calm terrain layers
 - **WHEN** the terrain atlas is generated
 - **THEN** each layer has at most 10 % single-texel speckles and still uses 3 to 10 palette colours and tiles seamlessly
+
+### Requirement: People sprites
+The generators SHALL make the people sprite: 16 × 32 pixel frames, eight directions and two step frames for each of the seven style families, palette colours only, credited like the other generated art.
+
+#### Scenario: People sprites
+- **WHEN** the people sprite is generated
+- **THEN** it has 112 frames of 16 × 32 pixels, each with a figure, every opaque texel a palette colour
+
+### Requirement: Palette-only kit
+Every kit model's texture SHALL use base-palette colours only, kit pieces SHALL darken towards their base by vertex colour, and the kit SHALL include a trim for each of the seven style families.
+
+#### Scenario: Palette-only kit
+- **WHEN** the kit is generated
+- **THEN** every texel of every kit texture is a palette colour and a trim exists for each style family
