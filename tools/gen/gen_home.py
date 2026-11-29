@@ -122,8 +122,9 @@ def room_mesh():
     return positions, normals, uvs, indices
 
 
-def both_sides(mesh):
-    """Every triangle also wound the other way, so it shows from both sides."""
+def both_sides(mesh, colors=None):
+    """Every triangle also wound the other way, so it shows from both sides (with the vertex
+    colours, if any, doubled alike)."""
     positions, normals, uvs, indices = mesh
     n = len(positions)
     positions = positions + positions
@@ -133,11 +134,19 @@ def both_sides(mesh):
     for i in range(0, len(indices), 3):
         a, b, c = indices[i:i + 3]
         back += [a + n, c + n, b + n]
+    if colors is not None:
+        return positions, normals, uvs, indices + back, colors + colors
     return positions, normals, uvs, indices + back
 
 
-def write_glb(out_path, name, mesh, image, generator):
-    positions, normals, uvs, indices = both_sides(mesh)
+def write_glb(out_path, name, mesh, image, generator, colors=None):
+    """A textured mesh as a binary glTF; colors: optional RGBA (0..1) per vertex (COLOR_0)."""
+    if colors is None:
+        positions, normals, uvs, indices = both_sides(mesh)
+        col_bytes = b""
+    else:
+        positions, normals, uvs, indices, colors = both_sides(mesh, colors)
+        col_bytes = b"".join(struct.pack("<4f", *c) for c in colors)
     pos_bytes = b"".join(struct.pack("<3f", *p) for p in positions)
     nrm_bytes = b"".join(struct.pack("<3f", *n) for n in normals)
     uv_bytes = b"".join(struct.pack("<2f", *t) for t in uvs)
@@ -147,6 +156,8 @@ def write_glb(out_path, name, mesh, image, generator):
         return b + b"\x00" * ((4 - len(b) % 4) % 4)
 
     chunks = [pad(pos_bytes), pad(nrm_bytes), pad(uv_bytes), pad(idx_bytes), pad(image)]
+    if col_bytes:
+        chunks.append(pad(col_bytes))
     offsets, total = [], 0
     for c in chunks:
         offsets.append(total)
@@ -183,6 +194,11 @@ def write_glb(out_path, name, mesh, image, generator):
             {"bufferView": 3, "componentType": 5123, "count": len(indices), "type": "SCALAR"},
         ],
     }
+    if col_bytes:  # (the vertex colours: the sixth chunk, accessor 4)
+        gltf["bufferViews"].append({"buffer": 0, "byteOffset": offsets[5], "byteLength": len(col_bytes),
+                                    "target": 34962})
+        gltf["accessors"].append({"bufferView": 5, "componentType": 5126, "count": len(colors), "type": "VEC4"})
+        gltf["meshes"][0]["primitives"][0]["attributes"]["COLOR_0"] = 4
     js = json.dumps(gltf, separators=(",", ":"), sort_keys=True).encode()
     js += b" " * ((4 - len(js) % 4) % 4)
     out = struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(binary))

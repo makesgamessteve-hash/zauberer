@@ -119,6 +119,13 @@ function view.draw(P, eye_pos)
                 drawn = drawn + 1
               end
             end
+            for _, dc in ipairs(b.decor or {}) do -- (the ornament band and drums, gone with what they hang on)
+              local host = dc.on and b.pieces[dc.on]
+              if not (host and host.gone) then
+                draw(o, right, front, b.yaw, dc)
+                drawn = drawn + 1
+              end
+            end
           elseif not b.ruin then
             local H = 3
             local shell = { x = 0, y = -(b.plinth or 0), z = 0, w = b.w, h = b.storeys * H + (b.plinth or 0), d = b.d,
@@ -132,6 +139,11 @@ function view.draw(P, eye_pos)
             if roof.shape == "flat" then roof.h = 0.3 end
             draw(o, right, front, b.yaw, roof)
             drawn = drawn + 2
+            if b.style and not shell.round then -- (the style family's band under the eaves, seen from afar too)
+              draw(o, right, front, b.yaw, { x = 0, y = b.storeys * H - 0.45, z = 0, w = b.w + 0.08, h = 0.3,
+                d = b.d + 0.08, mat = "trim_" .. b.style })
+              drawn = drawn + 1
+            end
           end
         end
       end

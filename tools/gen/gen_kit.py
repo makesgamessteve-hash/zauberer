@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from pngw import png_bytes  # noqa: E402
 from gen_home import write_glb  # noqa: E402
+from gen_palette import PALETTE  # noqa: E402
 
 COLOURS = {
     "mudbrick": (190, 150, 100), "brick": (160, 80, 55), "plaster": (230, 220, 195), "stone": (150, 145, 135),
@@ -36,8 +37,83 @@ def _hash(x, y, k):
     return (v ^ (v >> 16)) / 0xFFFFFFFF
 
 
+def nearest(rgb):
+    """The palette colour nearest an RGB colour (style guide ARC-1: kit texels are palette colours);
+    ties go to the lower index."""
+    best, best_d = PALETTE[0], None
+    for p in PALETTE:
+        d = (p[0] - rgb[0]) ** 2 + (p[1] - rgb[1]) ** 2 + (p[2] - rgb[2]) ** 2
+        if best_d is None or d < best_d:
+            best, best_d = p, d
+    return best
+
+
 def texture(mat):
-    """A 16x16 pattern: courses, blocks, grain or tiles in the colour."""
+    """A 16x16 pattern: courses, blocks, grain or tiles in the colour, in palette colours."""
+    return png_bytes(16, 16, [[nearest(px[:3]) + (255,) for px in row] for row in _texture_rows(mat)])
+
+
+# Family trims (style guide ARC-2, PAL-3): a band of each style family's ornament in its colours, for
+# the decor courses along outer walls. Colours are palette entries (hex): ground, figure, accent, line.
+TRIMS = {
+    "persianate": ("star", "#21948c", "#efdeb5", "#f7b529", "#21318c"),
+    "arabian": ("chevron", "#efdeb5", "#bd8431", "#a52131", "#21214a"),
+    "anatolian": ("lozenge", "#a52131", "#efdeb5", "#5a4229", "#636329"),
+    "steppe": ("zigzag", "#42bdad", "#e6efef", "#c5423a", "#d6a552"),
+    "maghreb": ("check", "#efdeb5", "#314abd", "#c56b19", "#21948c"),
+    "subcontinent": ("lattice", "#f7b529", "#c5423a", "#21318c", "#106b6b"),
+    "far_east": ("fret", "#a52131", "#f7d66b", "#21948c", "#191931"),
+}
+
+
+def _hex(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def trim_texture(family):
+    """A 16x16 tile of the family's ornament band, repeating along the wall."""
+    motif, ground, figure, accent, line = (TRIMS[family][0],) + tuple(_hex(h) for h in TRIMS[family][1:])
+    rows = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            c = ground
+            if y in (0, 15):
+                c = line  # the band's edges
+            elif motif == "star":
+                d = abs(x - 7.5) + abs(y - 7.5)
+                e = max(abs(x - 7.5), abs(y - 7.5))
+                c = accent if d < 3 else (figure if d < 6 or e < 3.5 else ground)
+            elif motif == "chevron":
+                c = figure if (x + abs(y - 7.5)) % 8 < 3 else (accent if (x + abs(y - 7.5)) % 8 < 4 else ground)
+            elif motif == "lozenge":
+                d = abs(x % 8 - 3.5) + abs(y - 7.5)
+                c = figure if 3 < d < 5.5 else (accent if d <= 2 else ground)
+            elif motif == "zigzag":
+                c = figure if abs((x % 8) - abs(y - 7.5)) < 1.5 else (accent if y in (2, 13) else ground)
+            elif motif == "check":
+                c = figure if ((x // 4) + (y // 4)) % 2 == 0 else (accent if (x + y) % 8 == 0 else ground)
+            elif motif == "lattice":
+                c = figure if (x - y) % 6 == 0 or (x + y) % 6 == 0 else (accent if x % 6 == 3 and y % 6 == 3 else ground)
+            elif motif == "fret":
+                c = figure if (x % 8 in (1, 6) and 2 <= y <= 13) or (y in (2, 13) and x % 8 not in (0, 7)) \
+                    or (y == 7 and 3 <= x % 8 <= 6) else ground
+            row.append(nearest(c) + (255,))
+        rows.append(row)
+    return png_bytes(16, 16, rows)
+
+
+def ao_colors(positions):
+    """Vertex colours darkening the base of a unit piece (style guide ARC-5): 75 % at y = 0, full
+    from y = 0.2 up (pieces are scaled per axis, so the base fifth of any wall)."""
+    out = []
+    for p in positions:
+        k = 0.75 + 0.25 * min(1.0, max(0.0, p[1] / 0.2))
+        out.append((k, k, k, 1.0))
+    return out
+
+
+def _texture_rows(mat):
     base = COLOURS[mat]
     rows = []
     for y in range(16):
@@ -74,7 +150,7 @@ def texture(mat):
                     continue
             row.append(tuple(max(0, min(255, int(c * shade))) for c in base) + (255,))
         rows.append(row)
-    return png_bytes(16, 16, rows)
+    return rows
 
 
 class Mesh:
@@ -186,8 +262,14 @@ def main(models_dir):
     textures = {mat: texture(mat) for mat in COLOURS}
     for shape, mats in SHAPES.items():
         mesh = MAKERS[shape]()
+        colors = ao_colors(mesh[0])
         for mat in mats:
-            write_glb(os.path.join(out, "%s_%s.glb" % (shape, mat)), "%s_%s" % (shape, mat), mesh, textures[mat], gen)
+            write_glb(os.path.join(out, "%s_%s.glb" % (shape, mat)), "%s_%s" % (shape, mat), mesh, textures[mat], gen,
+                      colors)
+    box = MAKERS["box"]()
+    for family in TRIMS:  # the family trims: boxes only, no base shading (they hang on walls)
+        write_glb(os.path.join(out, "box_trim_%s.glb" % family), "box_trim_%s" % family, box, trim_texture(family),
+                  gen)
 
 
 if __name__ == "__main__":
