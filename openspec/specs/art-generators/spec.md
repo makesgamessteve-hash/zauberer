@@ -142,3 +142,10 @@ Every kit model's texture SHALL use base-palette colours only, kit pieces SHALL 
 #### Scenario: Palette-only kit
 - **WHEN** the kit is generated
 - **THEN** every texel of every kit texture is a palette colour and a trim exists for each style family
+
+### Requirement: Palette-only sprites
+Every texel a generated sprite shows (alpha of a half or more) SHALL be a base-palette colour.
+
+#### Scenario: Palette-only sprites
+- **WHEN** the sprites are generated
+- **THEN** every shown texel of every sprite sheet is a palette colour

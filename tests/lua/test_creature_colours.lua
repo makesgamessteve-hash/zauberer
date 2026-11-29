@@ -13,7 +13,8 @@ test.case("ordinary creatures do not wear the mana colours", function()
       checked = checked + 1
       for name, m in pairs(data.mana.normal) do
         local d = math.sqrt((s.color[1] - m[1]) ^ 2 + (s.color[2] - m[2]) ^ 2 + (s.color[3] - m[3]) ^ 2)
-        test.expect(d >= 0.1, s.id .. " is too near the " .. name .. " mana colour (" .. string.format("%.2f", d) .. ")")
+        test.expect(d >= 0.1, s.id .. " is too near the " .. name .. " mana colour ("
+          .. string.format("%.2f", d) .. ")")
       end
     end
   end

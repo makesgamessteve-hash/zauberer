@@ -73,3 +73,10 @@ When the player is defeated, the creatures hunting the player within a radius SH
 #### Scenario: A defeated player is spared
 - **WHEN** a wolf hunting a mage on foot has reached the mage and the mage is defeated; and when no one hunts, or there is no player
 - **THEN** the wolf stops hunting; none is counted when no one hunts or there is no player
+
+### Requirement: Colours that keep their meaning
+Ordinary creatures SHALL be coloured at least 0.1 (in RGB, 0..1) apart from each of the eight mana colours; magical creatures SHALL wear their mana's colour.
+
+#### Scenario: Colours that keep their meaning
+- **WHEN** the creatures' colours are compared with the mana colours
+- **THEN** no ordinary creature is within 0.1 of a mana colour
