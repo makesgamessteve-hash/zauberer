@@ -727,14 +727,14 @@ end
 -- the pieces (their indices are saved), floors, blocking, integrity or fire. A band of the style
 -- family's ornament under the eaves of the outer walls, and a drum under the domes of the families
 -- that raise them. Each decor piece names the piece it hangs on (on): gone with it.
-buildings.BAND_H = 0.3 -- metres
+buildings.BAND_H = 0.5 -- metres
 buildings.DRUMS = { persianate = true, anatolian = true, subcontinent = true, steppe = true }
 
 function buildings.decorate(b)
   b.decor = {}
   if not b.style or not b.pieces then return b.decor end
   local H, top = buildings.STOREY, b.storeys or 1
-  local band_y = top * H - 0.45
+  local band_y = top * H - 0.6
   for _, p in ipairs(b.pieces) do
     local covers = p.y <= band_y and p.y + p.h >= band_y + buildings.BAND_H
     if p.kind == "wall" and p.outer and (p.storey or 1) == top and covers then
@@ -748,7 +748,7 @@ function buildings.decorate(b)
         local h = p.w * 0.25
         b.decor[#b.decor + 1] = { kind = "decor", mat = b.material or "plaster", round = true, x = p.x, y = p.y,
           z = p.z, w = p.w * 0.92, h = h, d = p.d * 0.92, on = p.index }
-        p.y, p.drum = p.y + h, true -- (the dome rises onto its drum)
+        p.lift, p.drum = h, true -- (drawn risen onto its drum; where it bears stays as built)
       end
     end
   end

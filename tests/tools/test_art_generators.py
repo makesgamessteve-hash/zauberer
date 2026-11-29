@@ -181,6 +181,32 @@ class InsectSpriteTest(unittest.TestCase):
         self.assertIn("frames = 112", lua)
 
 
+    def test_kit_textures_are_palette_colours(self):
+        # spec: art-generators: Palette-only kit
+        import json
+        import struct
+        import tempfile
+        palette = set(read_png(BASE / "palettes" / "base.png")[2][0])
+        kit = sorted((BASE / "models" / "kit").glob("*.glb"))
+        names = {k.stem for k in kit}
+        families = ("persianate", "arabian", "anatolian", "steppe", "maghreb", "subcontinent", "far_east")
+        for fam in families:
+            self.assertIn("box_trim_%s" % fam, names, "the %s trim" % fam)
+        with tempfile.TemporaryDirectory() as tmp:
+            for path in kit:
+                with self.subTest(model=path.name):
+                    data = path.read_bytes()
+                    json_len = struct.unpack("<I", data[12:16])[0]
+                    gltf = json.loads(data[20:20 + json_len])
+                    binary = data[20 + json_len + 8:]
+                    view = gltf["bufferViews"][gltf["images"][0]["bufferView"]]
+                    png = Path(tmp) / (path.stem + ".png")
+                    png.write_bytes(binary[view["byteOffset"]:view["byteOffset"] + view["byteLength"]])
+                    _, _, rows = read_png(png)
+                    off = {px for row in rows for px in row if px not in palette}
+                    self.assertFalse(off, "texels off the palette: %s" % sorted(off)[:3])
+
+
 class PaletteTest(ArtTestCase):
     def test_palette_size(self):
         # spec: art-generators: Palette size

@@ -233,3 +233,31 @@ test.case("a piece carrying more than it can bear breaks", function()
   local unknown = { { kind = "wall", mat = "adamant", x = 0, y = 0, z = 0, w = 1, h = 1, d = 1 } }
   test.expect_eq(#integrity.settle(unknown), 0)
 end)
+
+-- spec: building-generation: Ornament and drums
+test.case("decor: the family's band under the eaves and drums under domes, visual only", function()
+  for fam in pairs(FAM) do
+    local b = make("home", fam)
+    local bands, drums = 0, 0
+    for _, d in ipairs(b.decor) do
+      test.expect_eq(d.kind, "decor")
+      test.expect(b.pieces[d.on] ~= nil, fam .. ": decor hangs on a piece")
+      if d.mat == "trim_" .. fam then bands = bands + 1 end
+      if d.round then drums = drums + 1 end
+    end
+    test.expect(bands > 0, fam .. ": the family's band")
+    for _, p in ipairs(b.pieces) do test.expect(p.kind ~= "decor", fam .. ": decor stays out of the pieces") end
+    -- Domes: a drum for the families that raise them; the dome bears where it was built.
+    for _, p in ipairs(b.pieces) do
+      if p.kind == "roof" and p.shape == "dome" then
+        test.expect_eq(p.drum == true, buildings.DRUMS[fam] == true, fam .. ": a drum where the family raises one")
+        test.expect(drums > 0 or not buildings.DRUMS[fam])
+      end
+    end
+  end
+  -- The same building with and without decor has the same pieces in the same order (saved indices).
+  local b = make("home", "persianate")
+  local n = #b.pieces
+  buildings.decorate(b)
+  test.expect_eq(#b.pieces, n)
+end)

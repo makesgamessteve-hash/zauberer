@@ -38,7 +38,7 @@ end
 local SHAPE = { dome = "dome", vault = "vault", gable = "gable", cone = "cone", flat = "box" }
 
 local function draw(o, right, front, yaw, p)
-  local x, y, z = p.x, p.y, p.z
+  local x, y, z = p.x, p.y + (p.lift or 0), p.z -- (lift: drawn higher than it bears, a dome on its drum)
   local pos = { o[1] + right[1] * x + front[1] * z, o[2] + y, o[3] + right[3] * x + front[3] * z }
   local shape = p.kind == "roof" and (SHAPE[p.shape] or "box") or (p.round and "cylinder" or "box")
   local m = view.model(shape, p.mat)
@@ -140,7 +140,7 @@ function view.draw(P, eye_pos)
             draw(o, right, front, b.yaw, roof)
             drawn = drawn + 2
             if b.style and not shell.round then -- (the style family's band under the eaves, seen from afar too)
-              draw(o, right, front, b.yaw, { x = 0, y = b.storeys * H - 0.45, z = 0, w = b.w + 0.08, h = 0.3,
+              draw(o, right, front, b.yaw, { x = 0, y = b.storeys * H - 0.6, z = 0, w = b.w + 0.08, h = 0.5,
                 d = b.d + 0.08, mat = "trim_" .. b.style })
               drawn = drawn + 1
             end
