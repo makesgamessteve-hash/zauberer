@@ -70,6 +70,7 @@ local reset = require("ui.reset")
 
 local game = { mode = "flight", state = state.new(), fullscreen = false, hud = true, save_name = "default" }
 local AUTOSAVE_TICKS = 5 * 60 * 60 -- every five minutes of flight
+local SHADOW_HEIGHT = 20 -- metres: the carpet casts a blob shadow while this near the ground
 local assets = {}
 
 local SHOWCASE_ACTIONS = { "turn", "look", "zoom", "spin", "chime", "credits", "fullscreen", "quit" }
@@ -278,6 +279,7 @@ engine.on("init", function()
   assets.mote = render.sprite("sprites/mote.lua")
   assets.flame = render.sprite("sprites/flame.lua")
   assets.person = render.sprite("sprites/person.lua")
+  assets.shadow = render.model("models/shadow.glb") -- (the blob shadow under the carpet, people and creatures)
   for _, kind in ipairs({ "bee", "mosquito", "firefly", "butterfly" }) do
     assets[kind] = render.sprite("sprites/" .. kind .. ".lua")
   end
@@ -1723,7 +1725,12 @@ local function home_frame()
   render.draw_model(assets.room, { position = o, rotation = { 0, 0, 0 } })
   render.draw_model(assets.carpet, { position = { o[1], o[2] + 0.02, o[3] }, rotation = { 0, 90 - math.deg(turn), 0 } })
   if home.offers(h, "cook") then
-    render.draw_sprite(assets.flame, { o[1] + math.sin(turn) * 2.6, o[2] + 0.5, o[3] - math.cos(turn) * 2.6 }, 0.7)
+    local hearth = { o[1] + math.sin(turn) * 2.6, o[2] + 0.5, o[3] - math.cos(turn) * 2.6 }
+    render.draw_sprite(assets.flame, hearth, 0.7)
+    render.set_lights({ { position = { hearth[1], hearth[2] + 0.6, hearth[3] }, radius = 6,
+      color = { 1.2, 0.7, 0.3 } } })
+  else
+    render.set_lights({})
   end
   local lines = home.hud_lines(h)
   if home.offers(h, "brew") then lines[#lines + 1] = alchemy.line(alchemy.recipes()[h.recipe or 1], game.pack) end
@@ -1772,8 +1779,16 @@ local function flight_frame()
     render.draw_model(assets.tent, { position = tp, rotation = { 0, 180 - math.deg(game.tent.heading), 0 } })
   elseif not game.cloak.worn then
     render.draw_model(assets.carpet, { position = p, rotation = carpet.rotation(c) })
+    -- Its blob shadow on the ground below, while it is low.
+    local below = world.move(c.pos, 0, 0, 0, 0)
+    below.alt = math.max(world.ground_height(below), 0)
+    if c.pos.alt - below.alt <= SHADOW_HEIGHT then
+      local g = world.to_local(below)
+      render.draw_model(assets.shadow, { position = { g[1], g[2] + 0.05, g[3] },
+        rotation = { 0, 90 - math.deg(c.heading), 0 }, scale = { 2.6, 1, 1.8 } })
+    end
   end
-  placeplay.draw(game.world_places, game.walker and game.walker.pos or c.pos, assets.person)
+  placeplay.draw(game.world_places, game.walker and game.walker.pos or c.pos, assets.person, assets.shadow)
   if game.story and game.story.azhdar and game.story.beat == "arrival" then -- the Ash Weaver on his dark carpet
     render.draw_model(assets.carpet, { position = world.to_local(game.story.azhdar), rotation = { 0, 45, 0 },
       scale = 1.2 })
@@ -1791,6 +1806,16 @@ local function flight_frame()
     end
   end
   for _, l in ipairs(sights.lights) do render.draw_sprite(assets.mote, world.to_local(l), 2) end
+  -- Light from magic: the Light weave's lights and spells in flight (fires light themselves, from the engine).
+  local lit = {}
+  for _, l in ipairs(sights.lights) do
+    lit[#lit + 1] = { position = world.to_local(l), radius = 14, color = { 1.1, 1.0, 0.8 } }
+  end
+  for _, b in ipairs(sights.bolts) do
+    local m = kit.mana(b.color or "fire")
+    lit[#lit + 1] = { position = world.to_local(b.pos), radius = 8, color = { m[1] * 1.2, m[2] * 1.2, m[3] * 1.2 } }
+  end
+  render.set_lights(lit)
   for _, mote in ipairs(game.motes.list) do render.draw_sprite(assets.mote, world.to_local(mote.pos), 0.7) end
   for _, bug in ipairs(smalllife.sights(game.smalllife)) do render.draw_sprite(assets[bug.kind], bug.pos, 1) end
   for _, b in ipairs(sights.bolts) do

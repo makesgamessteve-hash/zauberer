@@ -564,6 +564,11 @@ function render.pin_time(seconds) end
 ---@return integer
 function render.pixel(x, y) end
 
+---Sets the local point lights (fires, lamps, spells) for the next frames, each { position = {x, y, z} (render coordinates), radius = metres, color = {r, g, b} }; lit models, terrain, plants and sprites take them per vertex. At most four are kept, the rest dropped; returns how many were kept. An empty list turns them off.
+---@param lights table[]
+---@return integer
+function render.set_lights(lights) end
+
 ---Starts loading a sprite descriptor (texture, frame size, frames, fps, pivot, size).
 ---@param path string
 ---@return integer

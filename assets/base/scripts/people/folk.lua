@@ -18,6 +18,8 @@ folk.ACTIVE = 400  -- metres from an heir within which a place's people move
 folk.WALKING = 200 -- metres within which they walk (beyond: they are where they should be)
 folk.REACH = 2.5
 folk.DRAW = 80
+folk.SHADOW_RANGE = 60 -- metres: people this near cast a blob shadow
+folk.SHADOWS = 39       -- at most (with the creatures' 24 and the carpet: 64 a frame)
 
 function folk.new(saved)
   saved = type(saved) == "table" and saved or {}
@@ -184,14 +186,20 @@ function folk.serve(F, P, p, heir)
 end
 
 -- Draws the people near the eye, and the caravans on the roads.
-function folk.draw(P, eye, sprite, time)
+function folk.draw(P, eye, sprite, time, shadow)
   if not P.ready then return 0 end
-  local n = 0
+  local n, shadows = 0, 0
   for _, plan in pairs(P.plans) do
     for _, p in ipairs(plan.people or {}) do
-      if p.pos and world.distance(eye, p.pos) < folk.DRAW then
-        render.draw_sprite(sprite, world.to_local(p.pos), 1, p.robe + 0.5)
+      local d = p.pos and world.distance(eye, p.pos)
+      if d and d < folk.DRAW then
+        local at = world.to_local(p.pos)
+        render.draw_sprite(sprite, at, 1, p.robe + 0.5)
         n = n + 1
+        if shadow and d < folk.SHADOW_RANGE and shadows < folk.SHADOWS then -- (a blob shadow at their feet)
+          render.draw_model(shadow, { position = { at[1], at[2] + 0.04, at[3] }, scale = { 0.8, 1, 0.8 } })
+          shadows = shadows + 1
+        end
       end
     end
   end

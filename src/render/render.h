@@ -47,6 +47,14 @@ void zb_render_set_clear_color(zb_render *r, float red, float green, float blue)
 void zb_render_set_camera(zb_render *r, zb_vec3 eye, zb_vec3 target, zb_vec3 up, float fovy_deg, float znear,
                           float zfar);
 void zb_render_set_light(zb_render *r, zb_vec3 direction, zb_vec3 color, zb_vec3 ambient);
+/* Local point lights (fires, lamps, spells), applied per vertex to models, terrain, plants and lit
+ * sprites, falling off to nothing at their radius. Up to ZB_RENDER_MAX_LIGHTS are kept (the rest
+ * dropped); they stay until set again. Returns how many were kept. */
+int zb_render_set_lights(zb_render *r, const zb_point_light *lights, int count);
+int zb_render_light_count(const zb_render *r);
+/* A light for the frame being drawn only (the engine's fires), after the lights set above, while
+ * there is room; false when there is none. */
+bool zb_render_add_frame_light(zb_render *r, zb_point_light light);
 /* Sky and fog (copied; disabled by default). */
 void zb_render_set_atmosphere(zb_render *r, const zb_atmosphere *a);
 const zb_atmosphere *zb_render_atmosphere(const zb_render *r);

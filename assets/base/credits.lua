@@ -23,6 +23,7 @@ return {
   { file = "models/carpet.glb", author = "Zauberer contributors", source = "tools/gen/gen_carpet.py", license = "CC-BY-4.0" },
   { file = "models/tent.glb", author = "Zauberer contributors", source = "tools/gen/gen_home.py", license = "CC-BY-4.0" },
   { file = "models/room.glb", author = "Zauberer contributors", source = "tools/gen/gen_home.py", license = "CC-BY-4.0" },
+  { file = "models/shadow.glb", author = "Zauberer contributors", source = "tools/gen/gen_home.py", license = "CC-BY-4.0" },
   { file = "models/kit/box_bamboo.glb", author = "Zauberer contributors", source = "tools/gen/gen_kit.py", license = "CC-BY-4.0" },
   { file = "models/kit/box_brick.glb", author = "Zauberer contributors", source = "tools/gen/gen_kit.py", license = "CC-BY-4.0" },
   { file = "models/kit/box_clay.glb", author = "Zauberer contributors", source = "tools/gen/gen_kit.py", license = "CC-BY-4.0" },

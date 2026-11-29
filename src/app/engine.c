@@ -805,6 +805,7 @@ zb_host_status zb_engine_create(int argc, char **argv, zb_engine **out) {
   e->rain_sprite = zb_render_load_sprite(e->render, "sprites/rain.lua");
   e->snow_sprite = zb_render_load_sprite(e->render, "sprites/snow.lua");
   e->flame_sprite = zb_render_load_sprite(e->render, "sprites/flame.lua");
+  zb_creature_view_set_shadow(e->creature_view, zb_render_load_model(e->render, "models/shadow.glb"));
 
   /* Co-op session: the same world (seed) and package set on every peer. */
   zb_net_config nc;
@@ -949,6 +950,7 @@ static void apply_daylight(zb_engine *e, zb_vec3 eye) {
 }
 
 #define FLAME_RANGE 400.0f    /* metres: flames and smoke drawn around the camera */
+#define FIRE_LIGHT_RANGE 150.0f /* metres: fires this near the camera light their surroundings */
 #define BODY_RANGE 600.0f     /* metres: rigid bodies drawn around the camera */
 #define CREATURE_RANGE 500.0f /* metres: creatures drawn around the camera */
 
@@ -1061,6 +1063,23 @@ static void draw_flames(zb_engine *e, zb_vec3 eye) {
   double t = (double)e->ticks / (double)ZB_TICK_HZ;
   for (int i = 0; i < fp.n && i < FLAMES; ++i) {
     zb_render_draw_sprite(e->render, e->flame_sprite, list[i].pos, list[i].scale, t + (list[i].seed % 97) * 0.013);
+  }
+  /* The nearest fires light the ground around them: up to two lights, at least 8 m apart. */
+  int lit = 0;
+  zb_vec3 first = zb_v3(0, 0, 0);
+  for (int i = 0; i < fp.n && lit < 2; ++i) {
+    if (list[i].dist > FIRE_LIGHT_RANGE) {
+      break;
+    }
+    if (lit == 1 && zb_v3_length(zb_v3_sub(list[i].pos, first)) < 8.0f) {
+      continue;
+    }
+    zb_point_light l = {zb_v3_add(list[i].pos, zb_v3(0, 1.0f, 0)), 12.0f, zb_v3(1.3f, 0.75f, 0.3f)};
+    if (!zb_render_add_frame_light(e->render, l)) {
+      break;
+    }
+    first = list[i].pos;
+    lit++;
   }
   zb_free(e->a, list);
 }

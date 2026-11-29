@@ -41,6 +41,7 @@ typedef struct asset {
   int frame_w, frame_h, frames, fps;
   float pivot[2];
   float world_size[2];
+  bool emissive; /* sprite: full-bright */
   /* font */
   int glyph_w, glyph_h, columns;
   uint32_t *codepoints; /* glyph index -> code point */
@@ -71,6 +72,8 @@ struct zb_render {
   uint32_t target_fb;
   int target_w, target_h; /* 0: present to the window */
   zb_vec3 light_dir, light_color, ambient;
+  zb_point_light lights[ZB_RENDER_MAX_LIGHTS];
+  int light_count;
   zb_atmosphere atmosphere;
   double time; /* seconds, for animated water and swaying plants */
   bool time_pinned;
@@ -225,6 +228,29 @@ void zb_render_set_camera(zb_render *r, zb_vec3 eye, zb_vec3 target, zb_vec3 up,
   r->znear = znear;
   r->zfar = zfar;
 }
+
+int zb_render_set_lights(zb_render *r, const zb_point_light *lights, int count) {
+  int n = 0;
+  for (int i = 0; i < count && n < ZB_RENDER_MAX_LIGHTS; ++i) {
+    if (lights[i].radius > 0.0f) {
+      r->lights[n++] = lights[i];
+    }
+  }
+  r->light_count = n;
+  memcpy(r->frame.lights, r->lights, sizeof r->lights); /* (the frame being drawn takes them at once) */
+  r->frame.light_count = n;
+  return n;
+}
+
+bool zb_render_add_frame_light(zb_render *r, zb_point_light light) {
+  if (light.radius <= 0.0f || r->frame.light_count >= ZB_RENDER_MAX_LIGHTS) {
+    return false;
+  }
+  r->frame.lights[r->frame.light_count++] = light;
+  return true;
+}
+
+int zb_render_light_count(const zb_render *r) { return r->light_count; }
 
 void zb_render_set_light(zb_render *r, zb_vec3 direction, zb_vec3 color, zb_vec3 ambient) {
   r->light_dir = zb_v3_normalize(direction);
@@ -443,6 +469,7 @@ static void finish_sprite(zb_render *r, uint32_t handle, const char *data, size_
   as->frame_h = num_field(root, "frame_height", 16, 1);
   as->frames = num_field(root, "frames", 1, 1);
   as->fps = num_field(root, "fps", 0, 0);
+  as->emissive = zb_value_bool(zb_table_get(root, "emissive"), false);
   const zb_value *pivot = zb_table_get(root, "pivot");
   as->pivot[0] = (float)zb_value_num(zb_table_index(pivot, 1), 0.5);
   as->pivot[1] = (float)zb_value_num(zb_table_index(pivot, 2), 0.0);
@@ -901,6 +928,8 @@ void zb_render_begin(zb_render *r, int drawable_w, int drawable_h) {
   memcpy(r->frame.clear, r->clear, sizeof r->clear);
   r->frame.view_count = r->view_count;
   r->frame.light_dir = r->light_dir;
+  memcpy(r->frame.lights, r->lights, sizeof r->lights);
+  r->frame.light_count = r->light_count;
   r->frame.light_color = r->light_color;
   r->frame.ambient = r->ambient;
 
@@ -1041,6 +1070,7 @@ void zb_render_draw_sprite(zb_render *r, uint32_t sprite, zb_vec3 position, floa
     it.size[1] = h;
     it.pivot[0] = as->pivot[0];
     it.pivot[1] = as->pivot[1];
+    it.emissive = as->emissive;
     it.uv[0] = u0;
     it.uv[1] = v0;
     it.uv[2] = u1;

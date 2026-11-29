@@ -8,4 +8,5 @@ return {
   fps = 10,
   pivot = { 0.5, 0.0 },
   size = { 1.6, 2.4 },
+  emissive = true, -- (fire is its own light)
 }

@@ -32,6 +32,7 @@ void zb_daylight_compute(const zb_calendar_config *c, double time, const zb_orig
   zb_vec3 night_horizon = zb_v3(0.03f + 0.05f * moon_up, 0.05f + 0.06f * moon_up, 0.1f + 0.1f * moon_up);
   a->zenith = mix3(night_zenith, zb_v3(0.2f, 0.4f, 0.78f), day);
   a->horizon = mix3(night_horizon, zb_v3(0.72f, 0.8f, 0.88f), day);
+  a->horizon = mix3(a->horizon, zb_v3(0.937f, 0.871f, 0.71f), 0.15f * day * (1.0f - twilight)); /* a warm haze by day */
   a->horizon = mix3(a->horizon, zb_v3(0.95f, 0.55f, 0.32f), 0.65f * twilight);
   a->zenith = mix3(a->zenith, zb_v3(0.3f, 0.32f, 0.55f), 0.35f * twilight);
   zb_vec3 sun = to_local(o, s->sun), moon = to_local(o, s->moon);
@@ -62,7 +63,8 @@ void zb_daylight_compute(const zb_calendar_config *c, double time, const zb_orig
     out->light_dir = zb_v3_scale(moon, -1.0f);
     out->light_color = zb_v3_scale(zb_v3(0.3f, 0.34f, 0.48f), moon_up);
   }
-  out->ambient = mix3(zb_v3(0.05f + 0.06f * moon_up, 0.06f + 0.07f * moon_up, 0.1f + 0.1f * moon_up),
+  /* A readable night: the land keeps a blue light, more under the moon. */
+  out->ambient = mix3(zb_v3(0.15f + 0.1f * moon_up, 0.19f + 0.12f * moon_up, 0.32f + 0.14f * moon_up),
                       zb_v3(0.38f, 0.4f, 0.48f), day);
 }
 

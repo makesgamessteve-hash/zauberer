@@ -34,6 +34,7 @@ def main(out_dir):
         f.write('  texture = "sprites/mote.png",\n')
         f.write("  frame_width = %d,\n  frame_height = %d,\n  frames = %d,\n  fps = 8,\n" % (FRAME, FRAME, FRAMES))
         f.write("  pivot = { 0.5, 0.5 },\n  size = { 0.35, 0.35 },\n")
+        f.write("  emissive = true, -- (mana glows: full-bright, not lit by the scene)\n")
         f.write("}\n")
     flame(out_dir)
     smoke(out_dir)
@@ -82,6 +83,7 @@ def flame(out_dir):
         fh.write("  frame_width = %d,\n  frame_height = %d,\n  frames = %d,\n  fps = 10,\n"
                  % (FLAME_W, FLAME_H, FLAME_FRAMES))
         fh.write("  pivot = { 0.5, 0.0 },\n  size = { 1.6, 2.4 },\n")
+        fh.write("  emissive = true, -- (fire is its own light)\n")
         fh.write("}\n")
 
 
@@ -122,7 +124,7 @@ def smoke(out_dir):
 
 
 
-def _single(out_dir, name, pixels_fn, w, h, size, comment):
+def _single(out_dir, name, pixels_fn, w, h, size, comment, emissive=False):
     pixels = [[(0, 0, 0, 0)] * w for _ in range(h)]
     for y in range(h):
         for x in range(w):
@@ -137,6 +139,8 @@ def _single(out_dir, name, pixels_fn, w, h, size, comment):
         fh.write('  texture = "sprites/%s.png",\n' % name)
         fh.write("  frame_width = %d,\n  frame_height = %d,\n  frames = 1,\n" % (w, h))
         fh.write("  pivot = { 0.5, 0.5 },\n  size = { %.2f, %.2f },\n" % size)
+        if emissive:
+            fh.write("  emissive = true,\n")
         fh.write("}\n")
 
 
@@ -175,7 +179,7 @@ def insects(out_dir):
                ".ggg."]
     _single(out_dir, "firefly", _from_rows(firefly, {"g": (120, 200, 60, 90), "G": (170, 240, 90, 170),
                                                      "Y": (230, 255, 120, 230), "W": (255, 255, 220, 255)}),
-            5, 5, (0.14, 0.14), "A firefly's glow.")
+            5, 5, (0.14, 0.14), "A firefly's glow.", emissive=True)
     butterfly = ["oo.k.oo",
                  "ooo.ooo",
                  ".ookoo.",

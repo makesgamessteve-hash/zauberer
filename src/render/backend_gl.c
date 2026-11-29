@@ -130,6 +130,7 @@ typedef ptrdiff_t GLintptr;
   X(void, glUniform2f, (GLint loc, GLfloat x, GLfloat y)) \
   X(void, glUniform3f, (GLint loc, GLfloat x, GLfloat y, GLfloat z)) \
   X(void, glUniform3fv, (GLint loc, GLsizei count, const GLfloat *v)) \
+  X(void, glUniform4fv, (GLint loc, GLsizei count, const GLfloat *v)) \
   X(void, glUniformMatrix4fv, (GLint loc, GLsizei count, GLboolean transpose, const GLfloat *v)) \
   X(void, glDrawElements, (GLenum mode, GLsizei count, GLenum type, const void *indices)) \
   X(void, glDrawArrays, (GLenum mode, GLint first, GLsizei count)) \
@@ -172,6 +173,7 @@ typedef struct gl_program {
   GLint scene, lut, bayer, dither, palette, vignette, vignette_center, vignette_half, brightness;
   GLint time, tints;
   GLint night, moon_dir, moon_light, celestial, snow;
+  GLint lights_pos, lights_color, emissive;
 } gl_program;
 
 typedef struct sprite_instance {
@@ -311,6 +313,9 @@ static bool build_program(gl_ctx *c, zb_vfs *vfs, const char *vs_name, const cha
   out->light_dir = c->gl.glGetUniformLocation(p, "u_light_dir");
   out->light_color = c->gl.glGetUniformLocation(p, "u_light_color");
   out->ambient = c->gl.glGetUniformLocation(p, "u_ambient");
+  out->lights_pos = c->gl.glGetUniformLocation(p, "u_lights_pos");
+  out->lights_color = c->gl.glGetUniformLocation(p, "u_lights_color");
+  out->emissive = c->gl.glGetUniformLocation(p, "u_emissive");
   out->tex = c->gl.glGetUniformLocation(p, "u_tex");
   out->right = c->gl.glGetUniformLocation(p, "u_right");
   out->up = c->gl.glGetUniformLocation(p, "u_up");
@@ -546,6 +551,19 @@ static void set_fog(gl_ctx *c, const gl_program *p, const zb_frame *f, int view)
   c->gl.glUniform1f(p->fog_density, a->enabled ? a->fog_density : 0.0f);
 }
 
+/* The local lights: position and radius (0: off) and colour, for every lit program. */
+static void set_lights(gl_ctx *c, const gl_program *p, const zb_frame *f) {
+  GLfloat pos[ZB_RENDER_MAX_LIGHTS * 4] = {0}, col[ZB_RENDER_MAX_LIGHTS * 3] = {0};
+  for (int i = 0; i < f->light_count && i < ZB_RENDER_MAX_LIGHTS; ++i) {
+    const zb_point_light *l = &f->lights[i];
+    pos[i * 4 + 0] = l->position.x, pos[i * 4 + 1] = l->position.y, pos[i * 4 + 2] = l->position.z;
+    pos[i * 4 + 3] = l->radius;
+    col[i * 3 + 0] = l->color.x, col[i * 3 + 1] = l->color.y, col[i * 3 + 2] = l->color.z;
+  }
+  c->gl.glUniform4fv(p->lights_pos, ZB_RENDER_MAX_LIGHTS, pos);
+  c->gl.glUniform3fv(p->lights_color, ZB_RENDER_MAX_LIGHTS, col);
+}
+
 /* Models and terrain share the lit-mesh path; they differ in program and texture. */
 static void draw_meshes(gl_ctx *c, const zb_frame *f, int view, zb_draw_kind kind) {
   const gl_program *p = kind == ZB_DRAW_TERRAIN ? &c->terrain : &c->model;
@@ -557,6 +575,7 @@ static void draw_meshes(gl_ctx *c, const zb_frame *f, int view, zb_draw_kind kin
   c->gl.glUniform1i(p->tex, 0);
   c->gl.glUniform1f(p->layers, (GLfloat)f->atlas_layers);
   set_fog(c, p, f, view);
+  set_lights(c, p, f);
   c->gl.glActiveTexture(GL_TEXTURE0);
   if (kind == ZB_DRAW_TERRAIN) {
     c->gl.glBindTexture(GL_TEXTURE_2D, texture_id(c, f->atlas_texture));
@@ -605,6 +624,7 @@ static void draw_foliage(gl_ctx *c, const zb_frame *f, int view) {
       c->gl.glUniform3fv(p->tints, ZB_FOLIAGE_TINTS, &f->foliage_tints[0][0]);
       c->gl.glUniform1i(p->tex, 0);
       set_fog(c, p, f, view);
+      set_lights(c, p, f);
       c->gl.glActiveTexture(GL_TEXTURE0);
       c->gl.glDisable(GL_CULL_FACE);
       started = true;
@@ -671,8 +691,9 @@ static void draw_sprites(gl_ctx *c, const zb_frame *f, int view) {
     /* Batch consecutive sprites with the same texture (items are sorted). */
     zb_array_clear(&c->instances);
     uint32_t tex = it->texture;
+    bool emissive = it->emissive;
     while (i < f->item_count && f->items[i].kind == ZB_DRAW_SPRITE && f->items[i].view == view &&
-           f->items[i].texture == tex) {
+           f->items[i].texture == tex && f->items[i].emissive == emissive) {
       const zb_draw_item *s = &f->items[i];
       sprite_instance inst = {{s->position.x, s->position.y, s->position.z},
                               {s->size[0], s->size[1], s->pivot[0], s->pivot[1]},
@@ -686,11 +707,15 @@ static void draw_sprites(gl_ctx *c, const zb_frame *f, int view) {
       c->gl.glUniform3f(p->right, v->right.x, v->right.y, v->right.z);
       c->gl.glUniform3f(p->up, v->up.x, v->up.y, v->up.z);
       c->gl.glUniform1i(p->tex, 0);
+      c->gl.glUniform3f(p->light_color, f->light_color.x, f->light_color.y, f->light_color.z);
+      c->gl.glUniform3f(p->ambient, f->ambient.x, f->ambient.y, f->ambient.z);
       set_fog(c, p, f, view);
+      set_lights(c, p, f);
       c->gl.glDisable(GL_CULL_FACE);
       c->gl.glBindVertexArray(c->sprite_vao);
       started = true;
     }
+    c->gl.glUniform1f(p->emissive, emissive ? 1.0f : 0.0f);
     c->gl.glBindTexture(GL_TEXTURE_2D, texture_id(c, tex));
     c->gl.glBindBuffer(GL_ARRAY_BUFFER, c->inst_vbo);
     c->gl.glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(c->instances.len * sizeof(sprite_instance)), c->instances.data,

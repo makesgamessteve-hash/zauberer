@@ -71,6 +71,24 @@ static void test_day_and_night(void) {
 }
 
 /* spec: sky-and-time: Snow in winter */
+static float luma(zb_vec3 c) { return 0.299f * c.x + 0.587f * c.y + 0.114f * c.z; }
+
+/* spec: sky-and-time: A readable night */
+static void test_readable_night(void) {
+  init();
+  zb_calendar_config c;
+  zb_calendar_default(&c);
+  zb_vec3 eye = zb_v3(0, 100, 0);
+  zb_daylight noon, night_full, night_new;
+  zb_daylight_compute(&c, 2.0 * ZB_DAY_SECONDS + 12.0 * 3600.0, &g_origin, eye, &noon);
+  zb_daylight_compute(&c, 6.0 * ZB_DAY_SECONDS, &g_origin, eye, &night_full);
+  zb_daylight_compute(&c, 12.0 * ZB_DAY_SECONDS, &g_origin, eye, &night_new);
+  TEST_ASSERT_TRUE(luma(night_new.ambient) >= 0.12f);
+  TEST_ASSERT_TRUE(luma(night_full.ambient) >= 0.18f);
+  TEST_ASSERT_TRUE(night_new.ambient.z > night_new.ambient.x); /* night blue */
+  TEST_ASSERT_TRUE(noon.atmosphere.horizon.x / noon.atmosphere.horizon.z > 0.72f / 0.88f); /* a warm haze */
+}
+
 static void test_snow(void) {
   /* A temperate place: 10 deg C on average, -2 in winter, 22 in summer. */
   TEST_ASSERT_EQUAL_FLOAT(0.0f, zb_daylight_snow(10.0, -2.0, 22.0, 100.0, 1.5)); /* midsummer */
@@ -102,6 +120,7 @@ static void test_overcast(void) {
 int main(void) {
   UNITY_BEGIN();
   RUN_TEST(test_day_and_night);
+  RUN_TEST(test_readable_night);
   RUN_TEST(test_snow);
   RUN_TEST(test_overcast);
   return UNITY_END();

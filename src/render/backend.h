@@ -9,6 +9,14 @@
 #include "render/mesh.h"
 #include "render/retro.h"
 
+/* A local point light (fires, lamps, spells); see zb_render_set_lights. */
+#define ZB_RENDER_MAX_LIGHTS 4
+typedef struct zb_point_light {
+  zb_vec3 position; /* render coordinates */
+  float radius;     /* metres; the light is gone at this distance */
+  zb_vec3 color;    /* added light at the centre */
+} zb_point_light;
+
 #define ZB_RENDER_MAX_VIEWS 2
 
 typedef enum zb_draw_kind {
@@ -45,6 +53,7 @@ typedef struct zb_draw_item {
   float pivot[2];   /* sprite pivot (0..1) */
   float uv[4];      /* sprite uv rect: u0, v0, u1, v1 */
   float snow;       /* terrain: 0 .. 1 snow on flat ground */
+  bool emissive;    /* sprites: full-bright, not lit by the scene */
 } zb_draw_item;
 
 typedef struct zb_view {
@@ -92,6 +101,8 @@ typedef struct zb_frame {
   zb_vec3 light_dir; /* direction the light travels */
   zb_vec3 light_color;
   zb_vec3 ambient;
+  zb_point_light lights[ZB_RENDER_MAX_LIGHTS];
+  int light_count;
   const zb_draw_item *items;
   size_t item_count;
   const zb_text_vertex *text;

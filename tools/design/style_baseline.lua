@@ -78,6 +78,19 @@ local open = world.move(start, 2, 700, 0, 0)
 flight("night", open, 1.2, 25, NOON + 12 * 3600, nil, -4)
 flight("storm", world.move(open, 2, 400, 0, 0), 2.4, 20, NOON + 1 * 3600,
   { wind_east = 8, wind_north = 3, cloud = 1, rain = 4, snow = 0, storm = 1 }, 6)
+-- 4b. A grass fire at dusk, low over the steppe (its light on the ground).
+do
+  local at = world.move(start, 2, 500, 0, 0) -- (open grass steppe: fuel for a fire)
+  local fire = world.move(at, 0.4, 30, 0, 0)
+  local dry = { wind_east = 6, wind_north = 2, cloud = 0.1, rain = 0, snow = 0, storm = 0 }
+  sim.set_weather(dry)
+  c.pos = ground(at, 4) -- (the carpet there first: the fire's cells must be in the active tier)
+  settle()
+  sim.ignite(fire, 6)
+  step(60 * 4)
+  print("burning cells: " .. sim.fire_stats().burning)
+  flight("fire_dusk", world.move(at, 0.4, 5, 0, 0), 0.4, 4, NOON + 6.2 * 3600, dry, 8)
+end
 -- 5. A person of Anarvan on the square, close, on foot (looking from the square's middle).
 if plan and plan.people and #plan.people > 0 then
   world.set_time(math.floor(NOON / 86400) * 86400 + 10 * 3600)

@@ -12,8 +12,26 @@ uniform vec3 u_right;
 uniform vec3 u_eye;
 uniform float u_time;
 uniform vec3 u_tints[64];
+uniform vec3 u_light_color;
+uniform vec3 u_ambient;
+uniform vec4 u_lights_pos[4];   // local lights: position (render space), radius (0: off)
+uniform vec3 u_lights_color[4];
+// Local lights, per vertex: each falls off to nothing at its radius.
+vec3 local_light(vec3 p) {
+  vec3 sum = vec3(0.0);
+  for (int i = 0; i < 4; ++i) {
+    float r = u_lights_pos[i].w;
+    if (r > 0.0) {
+      float k = max(0.0, 1.0 - length(p - u_lights_pos[i].xyz) / r);
+      sum += u_lights_color[i] * k * k;
+    }
+  }
+  return sum;
+}
+
 out vec2 v_uv;
 out vec3 v_tint;
+out vec3 v_light;
 out float v_dist;
 void main() {
   vec3 base = (u_model * vec4(i_pos, 1.0)).xyz;
@@ -25,5 +43,6 @@ void main() {
   v_uv = vec2(mix(i_uv.x, i_uv.z, a_corner.x), mix(i_uv.w, i_uv.y, a_corner.y));
   v_tint = i_tint.rgb * u_tints[int(i_tint.w + 0.5)];
   v_dist = length(p - u_eye);
+  v_light = u_ambient + u_light_color * 0.7 + local_light(p);
   gl_Position = u_view_proj * vec4(p, 1.0);
 }

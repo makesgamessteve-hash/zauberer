@@ -76,6 +76,9 @@ static world make_world(void) {
   put_text("assets/base/sprites/anim.lua",
            "return { texture = 'sprites/sheet.png', frame_width = 16, frame_height = 16, frames = 4, fps = 8,"
            " pivot = { 0.5, 0 }, size = { 1, 1 } }");
+  put_text("assets/base/sprites/glow.lua",
+           "return { texture = 'sprites/sheet.png', frame_width = 16, frame_height = 16, frames = 4, fps = 8,"
+           " pivot = { 0.5, 0 }, size = { 1, 1 }, emissive = true }");
   put_text("assets/base/sprites/broken.lua", "return { frames = ");
   put_text("assets/base/sprites/notexture.lua", "return { frames = 2 }");
   put_text("assets/base/models/corrupt.glb", "this is not a glb");
@@ -478,6 +481,42 @@ static void test_sprites(void) {
   free_world(&w);
 }
 
+/* spec: retro-rendering: A fire lights the ground */
+/* spec: retro-rendering: A villager at night */
+static void test_local_lights_and_emissive(void) {
+  world w = make_world();
+  uint32_t lit = zb_render_load_sprite(w.r, "sprites/anim.lua");
+  uint32_t glow = zb_render_load_sprite(w.r, "sprites/glow.lua");
+  settle(&w);
+  zb_point_light five[6] = {{{0, 0, -5}, 6.0f, {1, 0.7f, 0.3f}}, {{1, 0, -5}, 0.0f, {1, 1, 1}},
+                            {{2, 0, -5}, 4.0f, {0, 0, 1}},       {{3, 0, -5}, 4.0f, {0, 1, 0}},
+                            {{4, 0, -5}, 4.0f, {1, 0, 0}},       {{5, 0, -5}, 4.0f, {1, 1, 0}}};
+  TEST_ASSERT_EQUAL_INT(4, zb_render_set_lights(w.r, five, 6)); /* the dark one skipped, four kept */
+  TEST_ASSERT_EQUAL_INT(4, zb_render_light_count(w.r));
+  zb_render_begin(w.r, 640, 360);
+  zb_render_draw_sprite(w.r, lit, zb_v3(0, 0, -5), 1.0f, 0.0);
+  zb_render_draw_sprite(w.r, glow, zb_v3(1, 0, -5), 1.0f, 0.0);
+  zb_render_end(w.r);
+  const zb_frame *f = zb_render_null_last_frame(w.backend);
+  TEST_ASSERT_EQUAL_INT(4, f->light_count);
+  TEST_ASSERT_EQUAL_FLOAT(6.0f, f->lights[0].radius);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, f->lights[1].color.x); /* (the second kept is the blue one) */
+  int emissive = 0, plain = 0;
+  for (size_t i = 0; i < f->item_count; ++i) {
+    if (f->items[i].kind == ZB_DRAW_SPRITE) {
+      if (f->items[i].emissive) {
+        emissive++;
+      } else {
+        plain++;
+      }
+    }
+  }
+  TEST_ASSERT_EQUAL_INT(1, emissive);
+  TEST_ASSERT_EQUAL_INT(1, plain);
+  TEST_ASSERT_EQUAL_INT(0, zb_render_set_lights(w.r, NULL, 0)); /* off */
+  free_world(&w);
+}
+
 /* spec: rendering-core: Missing glyph */
 static void test_text_and_glyphs(void) {
   world w = make_world();
@@ -873,6 +912,7 @@ int main(void) {
   RUN_TEST(test_corrupt_and_missing_model);
   RUN_TEST(test_missing_texture_placeholder);
   RUN_TEST(test_sprites);
+  RUN_TEST(test_local_lights_and_emissive);
   RUN_TEST(test_text_and_glyphs);
   RUN_TEST(test_ui_quads_and_frames);
   RUN_TEST(test_ui_clipping);

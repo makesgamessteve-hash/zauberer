@@ -14,7 +14,14 @@ struct zb_creature_view {
   const zb_allocator *a;
   zb_render *render;
   part_mesh meshes[ZB_PARTS][ZB_SPECIES_MAX];
+  uint32_t shadow; /* the blob shadow model, 0: none */
 };
+
+void zb_creature_view_set_shadow(zb_creature_view *v, uint32_t model) {
+  if (v) {
+    v->shadow = model;
+  }
+}
 
 zb_creature_view *zb_creature_view_create(const zb_allocator *a, zb_render *r) {
   zb_creature_view *v = zb_calloc(a, sizeof *v);
@@ -62,6 +69,7 @@ typedef struct draw_ctx {
   float range;
   double time;
   int drawn;
+  int shadows;
 } draw_ctx;
 
 static zb_vec3 local_dir(const zb_origin *o, zb_dvec3 d) {
@@ -125,6 +133,20 @@ static void draw_one(void *ctx, const zb_creature_state *s, double phase) {
            wing_up, len * 0.4f, len * 0.15f, len * 0.02f);
     }
   } else {
+    /* A blob shadow on the ground beneath it (walkers only: fliers are in the air). */
+    if (dc->v->shadow && dc->shadows < ZB_CREATURE_SHADOWS &&
+        zb_v3_length(zb_v3_sub(c, dc->eye)) < ZB_CREATURE_SHADOW_RANGE) {
+      float w = len * 0.9f;
+      zb_vec3 g = zb_v3_add(c, zb_v3_scale(up, 0.04f));
+      zb_vec3 x = zb_v3_scale(side, w), y = up, z = zb_v3_scale(f, w * 1.3f);
+      zb_mat4 m = zb_m4_identity();
+      m.m[0] = x.x, m.m[1] = x.y, m.m[2] = x.z;
+      m.m[4] = y.x, m.m[5] = y.y, m.m[6] = y.z;
+      m.m[8] = z.x, m.m[9] = z.y, m.m[10] = z.z;
+      m.m[12] = g.x, m.m[13] = g.y, m.m[14] = g.z;
+      zb_render_draw_model(dc->v->render, dc->v->shadow, m);
+      dc->shadows++;
+    }
     float leg = len * 0.25f;
     zb_vec3 body = zb_v3_add(c, zb_v3_scale(up, leg * 2.0f + r));
     part(dc, ZB_PART_TUBE, s->species, col, body, side, up, f, r, r, len * 0.3f);
@@ -151,7 +173,7 @@ int zb_creature_view_draw(zb_creature_view *v, const zb_creatures *c, const zb_w
   if (!v || !c) {
     return 0;
   }
-  draw_ctx dc = {v, c, zb_world_origin(world), zb_world_planet(world), eye, range, time, 0};
+  draw_ctx dc = {v, c, zb_world_origin(world), zb_world_planet(world), eye, range, time, 0, 0};
   zb_creatures_each(c, draw_one, &dc);
   return dc.drawn;
 }

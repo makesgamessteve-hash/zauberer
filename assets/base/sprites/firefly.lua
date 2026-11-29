@@ -7,4 +7,5 @@ return {
   frames = 1,
   pivot = { 0.5, 0.5 },
   size = { 0.14, 0.14 },
+  emissive = true,
 }

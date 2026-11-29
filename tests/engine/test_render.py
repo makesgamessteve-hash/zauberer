@@ -49,6 +49,9 @@ class RenderTests(EngineTestCase):
     def test_creatures_view(self):
         self.assert_ok(self.windowed("creatures_view"))
 
+    def test_light_and_shadow(self):
+        self.assert_ok(self.windowed("light_and_shadow"))
+
     def test_weather_view(self):
         self.assert_ok(self.windowed("weather_view"))
 

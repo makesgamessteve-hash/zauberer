@@ -3,6 +3,7 @@
 pocket home (models/room.glb), each with an embedded pattern texture.
 Deterministic: the same script always writes the same bytes."""
 import json
+import math
 import os
 import struct
 import sys
@@ -192,8 +193,58 @@ def write_glb(out_path, name, mesh, image, generator):
         f.write(out)
 
 
+SHADOW_INK = (8, 8, 16)  # the palette's ink (#080810)
+
+
+def shadow_image():
+    """The blob shadow's texture: the palette's ink with a checkered alpha (half the texels), and
+    a sparser quarter on the right half for the soft rim: a dithered shadow, the 1996 way."""
+    rows = []
+    for y in range(8):
+        row = []
+        for x in range(16):
+            if x < 8:
+                on = (x + y) % 2 == 0
+            else:
+                on = x % 2 == 0 and y % 2 == 0
+            row.append(SHADOW_INK + ((255,) if on else (0,)))
+        rows.append(row)
+    return png_bytes(16, 8, rows)
+
+
+def shadow_mesh(segments=16):
+    """A flat disc of diameter 1 on the ground (y = 0), facing up: a dense inner disc (radius 0.36)
+    and a sparse rim; scaled per use. The texture repeats once across the disc: a coarse checker
+    that reads as a shadow at the game's low resolution."""
+    positions, normals, uvs, indices = [], [], [], []
+
+    def vert(x, z, rim):
+        positions.append((x, 0.0, z))
+        normals.append((0.0, 1.0, 0.0))
+        u = x + 0.5
+        v = z + 0.5
+        # Inner texels: u in [0, 0.5) of each repeat; rim: [0.5, 1).
+        uvs.append((min(u, 0.999) * 0.5 + (0.5 if rim else 0.0), min(v, 0.999)))
+        return len(positions) - 1
+
+    centre = vert(0.0, 0.0, False)
+    inner, outer_in, outer_out = [], [], []
+    for k in range(segments):
+        a = 2.0 * math.pi * k / segments
+        c, sn = math.cos(a), math.sin(a)
+        inner.append(vert(0.36 * c, 0.36 * sn, False))
+        outer_in.append(vert(0.36 * c, 0.36 * sn, True))
+        outer_out.append(vert(0.5 * c, 0.5 * sn, True))
+    for k in range(segments):
+        n = (k + 1) % segments
+        indices += [centre, inner[n], inner[k]]
+        indices += [outer_in[k], outer_in[n], outer_out[n], outer_in[k], outer_out[n], outer_out[k]]
+    return positions, normals, uvs, indices
+
+
 def main(models_dir):
     gen = "zauberer tools/gen/gen_home.py"
+    write_glb(os.path.join(models_dir, "shadow.glb"), "shadow", shadow_mesh(), shadow_image(), gen)
     write_glb(os.path.join(models_dir, "tent.glb"), "tent", tent_mesh(), canvas(), gen)
     write_glb(os.path.join(models_dir, "room.glb"), "room", room_mesh(), tiles(), gen)
 

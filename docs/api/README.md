@@ -252,6 +252,10 @@ Holds the time that animates water and swaying plants (for photos and golden ima
 
 Test API: RGBA of a pixel of the last capture (origin top-left).
 
+### `render.set_lights(lights: table[]): integer`
+
+Sets the local point lights (fires, lamps, spells) for the next frames, each { position = {x, y, z} (render coordinates), radius = metres, color = {r, g, b} }; lit models, terrain, plants and sprites take them per vertex. At most four are kept, the rest dropped; returns how many were kept. An empty list turns them off.
+
 ### `render.sprite(path: string): integer`
 
 Starts loading a sprite descriptor (texture, frame size, frames, fps, pivot, size).

@@ -1291,6 +1291,35 @@ static int r_draw_model(lua_State *L) {
   return 0;
 }
 
+/* @lua render.set_lights(lights: table[]): integer
+ * Sets the local point lights (fires, lamps, spells) for the next frames, each
+ * { position = {x, y, z} (render coordinates), radius = metres, color = {r, g, b} }; lit
+ * models, terrain, plants and sprites take them per vertex. At most four are kept, the
+ * rest dropped; returns how many were kept. An empty list turns them off.
+ */
+static int r_set_lights(lua_State *L) {
+  zb_script *s = S(L);
+  luaL_checktype(L, 1, LUA_TTABLE);
+  zb_point_light lights[ZB_RENDER_MAX_LIGHTS];
+  int n = 0;
+  lua_Integer count = luaL_len(L, 1);
+  for (lua_Integer i = 1; i <= count && n < ZB_RENDER_MAX_LIGHTS; ++i) {
+    lua_rawgeti(L, 1, i);
+    if (lua_istable(L, -1)) {
+      int t = lua_gettop(L);
+      zb_vec3 pos = vec_field(L, t, "position", zb_v3(0, 0, 0));
+      zb_vec3 col = vec_field(L, t, "color", zb_v3(1, 1, 1));
+      float radius = num_field(L, t, "radius", 0.0f);
+      if (radius > 0.0f && radius < 10000.0f) {
+        lights[n++] = (zb_point_light){pos, radius, col};
+      }
+    }
+    lua_pop(L, 1);
+  }
+  lua_pushinteger(L, s->cfg.render ? zb_render_set_lights(s->cfg.render, lights, n) : n);
+  return 1;
+}
+
 /* @lua render.draw_sprite(sprite: integer, position: number[], scale?: number, time?: number)
  * Draws a camera-facing sprite; the animation frame follows time (default: the pinned render
  * time if pinned, else simulation time).
@@ -1952,6 +1981,7 @@ void zb_script_open_api(zb_script *s) {
                                         {"xr_hud", r_xr_hud},
                                         {"draw_model", r_draw_model},
                                         {"draw_sprite", r_draw_sprite},
+                                        {"set_lights", r_set_lights},
                                         {"draw_text", r_draw_text},
                                         {"ui_grid", r_ui_grid},
                                         {"ui_rect", r_ui_rect},
