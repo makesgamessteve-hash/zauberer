@@ -949,10 +949,10 @@ static void apply_daylight(zb_engine *e, zb_vec3 eye) {
   zb_terrain_view_set_season(e->terrain_view, (float)d.sky.season);
 }
 
-#define FLAME_RANGE 400.0f    /* metres: flames and smoke drawn around the camera */
+#define FLAME_RANGE 400.0f      /* metres: flames and smoke drawn around the camera */
 #define FIRE_LIGHT_RANGE 150.0f /* metres: fires this near the camera light their surroundings */
-#define BODY_RANGE 600.0f     /* metres: rigid bodies drawn around the camera */
-#define CREATURE_RANGE 500.0f /* metres: creatures drawn around the camera */
+#define BODY_RANGE 600.0f       /* metres: rigid bodies drawn around the camera */
+#define CREATURE_RANGE 500.0f   /* metres: creatures drawn around the camera */
 
 /* Smoke puffs over the smokiest cells near the camera. */
 #define PUFFS 256

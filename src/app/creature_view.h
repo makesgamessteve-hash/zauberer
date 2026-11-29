@@ -14,7 +14,7 @@ zb_creature_view *zb_creature_view_create(const zb_allocator *a, zb_render *r);
 void zb_creature_view_destroy(zb_creature_view *v);
 /* The blob shadow model (models/shadow.glb) drawn under walking creatures; 0: none. */
 void zb_creature_view_set_shadow(zb_creature_view *v, uint32_t model);
-#define ZB_CREATURE_SHADOWS 24      /* at most, nearest first in drawing order */
+#define ZB_CREATURE_SHADOWS 24         /* at most, nearest first in drawing order */
 #define ZB_CREATURE_SHADOW_RANGE 80.0f /* metres */
 /* Draws the creatures within range metres of the eye; returns how many. */
 int zb_creature_view_draw(zb_creature_view *v, const zb_creatures *c, const zb_world *world, zb_vec3 eye, float range,
