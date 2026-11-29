@@ -299,6 +299,16 @@ class TerrainTest(ArtTestCase):
             self.assertTrue(3 <= len(colors) <= 10, "%s uses %d colours" % (name, len(colors)))
 
 
+    def test_calm_layers(self):
+        # spec: art-generators: Calm terrain layers
+        for name, layer in zip(MATERIALS, self.atlas_layers()):
+            n = len(layer)
+            speckles = sum(1 for y in range(n) for x in range(n)
+                           if all(layer[y][x] != layer[(y + dy) % n][(x + dx) % n]
+                                  for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))))
+            self.assertLessEqual(100 * speckles / (n * n), 10, "%s: %d speckles" % (name, speckles))
+
+
 class OrnamentTest(ArtTestCase):
     def test_ornament_set(self):
         # spec: art-generators: Ornament set

@@ -233,9 +233,48 @@ MATERIALS = [
 ]
 
 
+SPECKLE_MAX = 10  # per cent: texels unlike all four neighbours (style guide WLD-2)
+
+
+def calm(grid):
+    """Larger shapes from the noise: each texel takes the colour most common in its 3 x 3
+    neighbourhood (on the torus, so the layer still tiles), keeping its own on a tie; ties
+    between others go to the lower index. Repeated until single-texel speckles are at most
+    SPECKLE_MAX per cent (style guide WLD-2), at most three passes."""
+    for _ in range(3):
+        if speckle(grid) <= SPECKLE_MAX:
+            break
+        out = []
+        for y in range(SIZE):
+            row = []
+            for x in range(SIZE):
+                counts = {}
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        i = grid[(y + dy) % SIZE][(x + dx) % SIZE]
+                        counts[i] = counts.get(i, 0) + 1
+                own = grid[y][x]
+                best = max(counts.values())
+                row.append(own if counts[own] == best else min(i for i, n in counts.items() if n == best))
+            out.append(row)
+        grid = out
+    return grid
+
+
+def speckle(grid):
+    """Per cent of texels unlike all four neighbours (on the torus)."""
+    n = 0
+    for y in range(SIZE):
+        for x in range(SIZE):
+            c = grid[y][x]
+            if all(c != grid[(y + dy) % SIZE][(x + dx) % SIZE] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                n += 1
+    return 100 * n // (SIZE * SIZE)
+
+
 def layers():
-    """(name, 64x64 grid of 0-based palette indices) per material."""
-    return [(name, recipe(1000 + 97 * k)) for k, (name, recipe) in enumerate(MATERIALS)]
+    """(name, 64x64 grid of 0-based palette indices) per material, calmed (see calm)."""
+    return [(name, calm(recipe(1000 + 97 * k))) for k, (name, recipe) in enumerate(MATERIALS)]
 
 
 def main(out_dir):
