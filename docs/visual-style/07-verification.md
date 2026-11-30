@@ -69,7 +69,7 @@ Style guide v1.0 (Remastered 1996). Date: 2026-11-30.
 | Interface | 3 | Unchanged, already in style |
 | Readability | 2 | Night readable by shape; band modest at distance |
 | Pipeline | 3 | All art generated, reproducible, credited, tested |
-| Platforms | see below | Desktop verified; web and XR in the milestone gate |
+| Platforms | 2 | Desktop and web gates pass; XR and mobile devices untested |
 
 Every applicable category scores at least 2. No critical or major finding remains open.
 
@@ -82,7 +82,19 @@ Every applicable category scores at least 2. No critical or major finding remain
 
 ## Platform gate
 
-Coverage, ASan, web builds (single- and multi-threaded), web-node tests and Playwright run after M5. Their results are recorded in the final report. Real mobile and WebXR devices are untested here (software GL only).
+Run after M5, on 2026-11-30:
+
+| Gate | Result |
+|---|---|
+| Fast gate (format, lint, licences, REUSE, credits, spec coverage 665/665, generators, dev tests, render goldens, release perf) | pass |
+| C coverage | 97.01 % (gate ≥ 95 %), pass |
+| Lua coverage | gate passed |
+| ASan | 63/63 tests pass |
+| Web builds (single- and multi-threaded) | build |
+| Web-node tests | 60/60 pass |
+| Playwright (browser) | 18/18 pass |
+
+Real mobile and WebXR devices are untested here (software GL only).
 
 ## Subjective approval
 
