@@ -76,6 +76,7 @@ function buildings.mass(b, family)
   b.d = snap(math.min(b.plot and b.plot.d or hi, lo + (hi - lo) * (0.3 + 0.7 * s:float())))
   if t.round then b.d = b.w end
   local st = family.storeys
+  b.style = family.id -- (its style family: the ornament of its decor)
   b.storeys = st[1] + math.floor((st[2] - st[1] + 1) * wealth * s:float())
   if b.type == "tower" then b.storeys = 3 + s:int(0, 1) end
   if t.open or b.type == "tent" or b.type == "shrine" then b.storeys = 1 end
@@ -722,6 +723,38 @@ end
 -- Generates a building through its stages. b: { type, seed, style
 -- (family id), household, land, plot, stilts, plinth }. stage: 1 massing, 2
 -- plan and construction, 3 furnishing.
+-- Decor (style guide ARC-2..4): visual only, in its own list b.decor so it never touches
+-- the pieces (their indices are saved), floors, blocking, integrity or fire. A band of the style
+-- family's ornament under the eaves of the outer walls, and a drum under the domes of the families
+-- that raise them. Each decor piece names the piece it hangs on (on): gone with it.
+buildings.BAND_H = 0.5 -- metres
+buildings.DRUMS = { persianate = true, anatolian = true, subcontinent = true, steppe = true }
+
+function buildings.decorate(b)
+  b.decor = {}
+  if not b.style or not b.pieces then return b.decor end
+  local H, top = buildings.STOREY, b.storeys or 1
+  local band_y = top * H - 0.6
+  for _, p in ipairs(b.pieces) do
+    local covers = p.y <= band_y and p.y + p.h >= band_y + buildings.BAND_H
+    if p.kind == "wall" and p.outer and (p.storey or 1) == top and covers then
+      b.decor[#b.decor + 1] = { kind = "decor", mat = "trim_" .. b.style, x = p.x, y = band_y, z = p.z, w = p.w + 0.08,
+        h = buildings.BAND_H, d = p.d + 0.08, on = p.index }
+    end
+  end
+  if buildings.DRUMS[b.style] then
+    for _, p in ipairs(b.pieces) do
+      if p.kind == "roof" and p.shape == "dome" and not p.drum then
+        local h = p.w * 0.25
+        b.decor[#b.decor + 1] = { kind = "decor", mat = b.material or "plaster", round = true, x = p.x, y = p.y,
+          z = p.z, w = p.w * 0.92, h = h, d = p.d * 0.92, on = p.index }
+        p.lift, p.drum = h, true -- (drawn risen onto its drum; where it bears stays as built)
+      end
+    end
+  end
+  return b.decor
+end
+
 function buildings.generate(b, family, stage)
   if not b.program then b.program = buildings.program(b.type, b.household or {}, rng.new(b.seed, "program")) end
   if not b.w then buildings.mass(b, family) end
@@ -729,6 +762,7 @@ function buildings.generate(b, family, stage)
   if (stage or 1) >= 2 and b.stage < 2 then
     if not buildings.data().types[b.type].open then buildings.plan(b) end
     buildings.construct(b)
+    buildings.decorate(b)
   end
   if (stage or 1) >= 3 then buildings.furnish(b) end
   return b

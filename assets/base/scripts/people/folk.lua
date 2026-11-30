@@ -18,6 +18,8 @@ folk.ACTIVE = 400  -- metres from an heir within which a place's people move
 folk.WALKING = 200 -- metres within which they walk (beyond: they are where they should be)
 folk.REACH = 2.5
 folk.DRAW = 80
+folk.SHADOW_RANGE = 60 -- metres: people this near cast a blob shadow
+folk.SHADOWS = 39       -- at most (with the creatures' 24 and the carpet: 64 a frame)
 
 function folk.new(saved)
   saved = type(saved) == "table" and saved or {}
@@ -184,14 +186,45 @@ function folk.serve(F, P, p, heir)
 end
 
 -- Draws the people near the eye, and the caravans on the roads.
-function folk.draw(P, eye, sprite, time)
+-- The people sprite's style families, in the order of its rows (sprites/person.lua).
+folk.FAMILIES = { "persianate", "arabian", "anatolian", "steppe", "maghreb", "subcontinent", "far_east" }
+local FAMILY_ROW = {}
+for i, f in ipairs(folk.FAMILIES) do FAMILY_ROW[f] = i - 1 end
+
+-- The frame of the people sprite for a person of a style family (its id) facing heading (radians)
+-- seen from the bearing to_eye (radians, from the person to the viewer), walking or not, at time t:
+-- family row * 16 + direction * 2 + step, direction 0 facing the viewer, 2 facing the viewer's
+-- right, 4 away, 6 the viewer's left (style guide CHR-2).
+function folk.frame(family, heading, to_eye, walking, t)
+  local row = FAMILY_ROW[family] or 0
+  local rel = (to_eye - heading) % (2 * math.pi)
+  local dir = math.floor(rel / (math.pi / 4) + 0.5) % 8
+  local step = walking and (math.floor((t or 0) * 2) % 2) or 0
+  return row * 16 + dir * 2 + step
+end
+
+local function bearing(from, to)
+  local a, b = world.to_local(from), world.to_local(to)
+  return math.atan(b[1] - a[1], -(b[3] - a[3]))
+end
+
+function folk.draw(P, eye, sprite, time, shadow)
   if not P.ready then return 0 end
-  local n = 0
+  local n, shadows = 0, 0
   for _, plan in pairs(P.plans) do
+    local family = plan.family and plan.family.id
     for _, p in ipairs(plan.people or {}) do
-      if p.pos and world.distance(eye, p.pos) < folk.DRAW then
-        render.draw_sprite(sprite, world.to_local(p.pos), 1, p.robe + 0.5)
+      local d = p.pos and world.distance(eye, p.pos)
+      if d and d < folk.DRAW then
+        local at = world.to_local(p.pos)
+        local walking = p.goal ~= nil and world.distance(p.pos, p.goal) > 0.3
+        local f = folk.frame(family, p.heading or 0, bearing(p.pos, eye), walking, time)
+        render.draw_sprite(sprite, at, 1, f + 0.5)
         n = n + 1
+        if shadow and d < folk.SHADOW_RANGE and shadows < folk.SHADOWS then -- (a blob shadow at their feet)
+          render.draw_model(shadow, { position = { at[1], at[2] + 0.04, at[3] }, scale = { 0.8, 1, 0.8 } })
+          shadows = shadows + 1
+        end
       end
     end
   end
@@ -199,7 +232,8 @@ function folk.draw(P, eye, sprite, time)
     local pos = economy.caravan_at(P.db, c, time)
     if world.distance(eye, pos) < 600 then
       for k = 0, 5 do
-        render.draw_sprite(sprite, world.to_local(world.move(pos, 0, k * 3, 0, 0)), 1.1, (k % 4) + 0.5)
+        local f = (k % #folk.FAMILIES) * 16 + 4 + math.floor(time * 2 + k) % 2 -- (seen from the side, walking)
+        render.draw_sprite(sprite, world.to_local(world.move(pos, 0, k * 3, 0, 0)), 1.1, f + 0.5)
         n = n + 1
       end
     end

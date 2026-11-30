@@ -8,4 +8,5 @@ return {
   fps = 8,
   pivot = { 0.5, 0.5 },
   size = { 0.35, 0.35 },
+  emissive = true, -- (mana glows: full-bright, not lit by the scene)
 }

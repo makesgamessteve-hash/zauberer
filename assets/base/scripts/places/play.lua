@@ -130,9 +130,9 @@ function play.tick(s, viewers, senses, dt)
   end
 end
 
-function play.draw(s, eye, person_sprite)
+function play.draw(s, eye, person_sprite, shadow)
   local n = view.draw(s.places, eye)
-  if person_sprite then n = n + folk.draw(s.places, eye, person_sprite, world.time().time) end
+  if person_sprite then n = n + folk.draw(s.places, eye, person_sprite, world.time().time, shadow) end
   return n
 end
 

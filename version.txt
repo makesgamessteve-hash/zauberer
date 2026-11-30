@@ -1,1 +1,1 @@
-Zauberer web build (single-threaded) of 698671c, 1.0.0-rc.1: a world explorer for testing (F4).
+Zauberer web build (single-threaded) of 3610ab6, 1.0.0-rc.1: the Remastered 1996 visual style.
