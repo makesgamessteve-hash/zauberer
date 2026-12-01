@@ -276,6 +276,8 @@ function prologue.goal(S)
   elseif b == "flying" then
     local r = prologue.rings(S)[S.ring]
     if r then return "ring " .. S.ring, r end
+  elseif b == "survival" and not S.boiled then
+    return "the qanat outlet", P.qanat_pos -- (its water is still there to draw and boil)
   elseif b == "leaving" then
     return "Anarvan", P.square
   end

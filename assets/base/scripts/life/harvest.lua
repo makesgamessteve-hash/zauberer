@@ -96,6 +96,12 @@ local function fill(p, w)
   return { what = "water", items = { [item] = pack.add(p, item, harvest.CUPS, 0) }, sources = {} }
 end
 
+-- Draws water at a settlement's well, cistern or qanat outlet: four cups of
+-- fresh (river) water.
+function harvest.draw(p)
+  return fill(p, { kind = "river" })
+end
+
 -- Gathers what is within reach of pos into pack p; returns what was taken
 -- ({ what, items = { id = count }, sources = { Codex entry } }), or nil and why.
 -- life: { plants = plant state, smalllife = small-life state, method =

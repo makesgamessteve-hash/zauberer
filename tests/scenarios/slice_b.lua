@@ -7,6 +7,7 @@
 -- leaving the valley).
 -- spec: vertical-slice: Vertical Slice B
 -- spec: vertical-slice: The prologue's way
+-- spec: harvest-and-cooking: Drawn water
 scenario { name = "slice b" }
 local game = demo.game
 local places = demo.places
@@ -152,7 +153,13 @@ for _, r in ipairs(prologue.rings(S)) do
   step(2)
 end
 expect_eq(beat(), "survival")
--- Forage and boil water.
+-- Forage and boil water: the HUD names the qanat outlet, whose water is drawn there.
+expect(next_line():find("the qanat outlet", 1, true), next_line())
+stand(world.move(where.qanat_pos, 0, 0, 0, 0))
+local cups = pack.count(game.pack, "river_water")
+press("gather")
+expect(pack.count(game.pack, "river_water") == cups + 4 and game.gathered_now, "four cups drawn at the qanat outlet")
+game.walker = nil -- (back on the carpet)
 game.gathered_now = true
 pack.add(game.pack, "boiled_water", 1, 0)
 step(2)

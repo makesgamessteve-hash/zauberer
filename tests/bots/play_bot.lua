@@ -385,6 +385,7 @@ local function fly_to(target, above, land, why)
   if game.walker and not board() then return false end
   above = above or 40
   log("DO", "flies to " .. (why or "a place") .. string.format(" (%.1f km)", dist(me(), target) / 1000))
+  local near_for, closest, since_closer = 0, math.huge, 0
   for _ = 1, 60 * 600 do
     local c = game.carpet
     local d = dist(c.pos, target)
@@ -401,9 +402,17 @@ local function fly_to(target, above, land, why)
     input.inject("steer", turn, throttle, 1)
     input.inject("climb", climb, 0, 1)
     if d > 1500 and math.abs(diff) < 0.3 then input.inject("boost", 1, 0, 1) end
+    if land and d < 80 then near_for = near_for + 1 else near_for = 0 end
+    if d < closest - 5 then closest, since_closer = d, 0 else since_closer = since_closer + 1 end
+    if since_closer > 2400 and near_for == 0 then break end -- (forty seconds no nearer: it cannot get there)
+    if near_for > 1200 then -- (circling the spot for twenty seconds: straight down instead)
+      input.inject("steer", 0, -1, 1)
+      input.inject("climb", -1, 0, 1)
+    end
     tick_once()
     if not land and d < 30 then return true end
-    if land and d < 40 and c.speed < walkerm.CARPET_SLOW and c.pos.alt - ground < walkerm.CARPET_LOW then
+    local low = c.pos.alt - ground < walkerm.CARPET_LOW
+    if land and (d < 40 or near_for > 1200) and c.speed < walkerm.CARPET_SLOW and low then
       press("mount")
       wait(0.5)
       if game.walker then log("DO", "steps off the carpet") return true end
@@ -586,73 +595,74 @@ end
 local forage_and_boil
 -- ---- living off the land ---------------------------------------------------
 local items = require("life.items")
-local smalllife = require("life.smalllife")
 local function holds(test)
   for id, it in pairs(items.all()) do
     if test(it, id) and pack.count(game.pack, id) > 0 then return true end
   end
   return false
 end
-local function has_fuel() return holds(function(it) return it.fuel end) end
+local cooking = require("life.cooking")
+local function fuel_kg()
+  local kg = 0
+  for id, it in pairs(items.all()) do
+    if it.fuel then kg = kg + it.fuel * pack.count(game.pack, id) end
+  end
+  return kg
+end
 local function has_raw_water() return holds(function(it) return it.boiled == "boiled_water" end) end
--- Water within a few metres of a point (the bearing to it), or nil.
-local function water_by(pos)
-  for _, d in ipairs({ 2, 5, 9, 14 }) do
-    for k = 0, 11 do
-      local a = k * math.pi / 6
-      if smalllife.water(world.move(pos, a, d, 0)) then return a, d end
-    end
-  end
-end
--- A camp: dry land by water, out of the burnt valley (searched outwards from it).
-local function camp_site(from)
-  for _, r in ipairs({ 600, 1000, 1600, 2400, 3500 }) do
-    for k = 0, 15 do
-      local p = world.move(from, k * math.pi / 8 + r, r, 0, 0)
-      local _, _, depth = world.water(p)
-      if (depth or 0) < 0.1 and water_by(p) then return p end
-    end
-  end
-end
--- The prologue's foraging: a camp by water beyond the ashes, gathering
--- (water and firewood), a fire and boiling.
+-- The prologue's foraging: water drawn where the HUD says (the qanat
+-- outlet), firewood gathered beyond the ashes, a fire kindled, water boiled.
 local camp
 forage_and_boil = function(where)
-  if not camp then
-    camp = camp_site(where.square) or world.move(where.square, rand() * 2 * math.pi, 2000, 0, 0)
-    log("DO", string.format("looks for a camp by water beyond the ashes (%.1f km)", dist(me(), camp) / 1000))
+  local S = game.story
+  if not has_raw_water() and pack.count(game.pack, "boiled_water") == 0 then
+    local name, pos = prologue.goal(S)
+    pos = pos or where.qanat_pos
+    go(pos, name or "the qanat outlet", 2)
+    walk_to(pos, 2, name or "the qanat outlet", 30)
+    press("gather")
+    log("DO", has_raw_water() and "draws water" or "finds no water to draw")
+    if not has_raw_water() then wait_watch(2) return end
   end
-  if dist(me(), camp) > 60 or not game.walker then
-    if not fly_to(camp, 30, true, "a camp by water") then camp = nil return end
-  end
-  for _ = 1, 12 do
-    if not game.walker then return end
-    if not has_raw_water() and pack.count(game.pack, "boiled_water") == 0 then
-      local a, d = water_by(game.walker.pos)
-      if a then
-        walk_to(world.move(game.walker.pos, a, math.max(0, d - 1.5), 0, 0), 1, "the water's edge", 15)
-        face(world.move(game.walker.pos, a, 3, 0, 0))
-      end
-      log("DO", "fills the jar")
-      press("gather")
-    elseif not has_fuel() then
-      log("DO", "gathers firewood")
+  if fuel_kg() < 0.45 then
+    if not camp then
+      camp = world.move(where.square, rand() * 2 * math.pi, 900 + rand() * 900, 0, 0)
+      log("DO", string.format("looks for firewood beyond the ashes (%.1f km)", dist(me(), camp) / 1000))
+    end
+    if dist(me(), camp) > 60 then
+      if not fly_to(camp, 30, true, "a camp beyond the ashes") then camp = nil return end
+    end
+    for _ = 1, 10 do
+      if not game.walker or fuel_kg() >= 0.45 then break end
+      local before = fuel_kg()
       press("gather")
       wait_watch(1)
-      if not has_fuel() then -- nothing here: a few steps on
+      if fuel_kg() <= before then
         walk_to(world.move(game.walker.pos, rand() * 2 * math.pi, 12, 0, 0), 2, "plants about the camp", 15)
       end
-    else
-      log("DO", "lights a fire and boils water")
-      press("campfire")
-      wait_watch(2)
-      press("cook")
-      wait_watch(2)
-      if game.story.beat ~= "survival" then return end
     end
-    wait_watch(0.5)
+    log("DO", string.format("has %.1f kg of firewood", fuel_kg()))
+    if fuel_kg() < 0.45 then camp = nil return end -- (too little here: another place)
   end
-  camp = nil -- (no luck here: another camp)
+  if not game.walker then fly_to(world.move(me(), 0, 0, 0, 0), 0, true, "the ground") end
+  if not game.walker then return end
+  log("DO", "lays a fire, kindles it and boils water")
+  press("campfire")
+  local hearth = world.move(game.walker.pos, game.walker.heading, 0.6, 0)
+  for _ = 1, 30 do input.inject("steer", 0, -1, 1) tick_once() end -- (a step back from it)
+  local mage = game.magic.caster.mage
+  for _ = 1, 300 do -- fire mana enough for Kindle, channelled
+    if (mage.mana.fire or 0) >= 30 then break end
+    input.inject("channel", 1, 0, 1)
+    tick_once()
+  end
+  if game.walker then face(hearth) end
+  input.inject("cast_right", 1, 0, 70) -- (the right hand holds Kindle)
+  wait(1.2)
+  wait_watch(3, function() return cooking.fire_near(hearth) end)
+  log("DO", cooking.fire_near(hearth) and "the fire burns" or "the fire will not catch")
+  press("cook")
+  wait_watch(2)
 end
 
 local function play_prologue()

@@ -31,6 +31,17 @@ local w = game.walker
 expect(w ~= nil and w.grounded, "on foot")
 expect(math.abs(w.pos.alt - world.ground_height(w.pos)) < 0.05, "on the ground")
 expect(walker.near_carpet(w, game.carpet))
+do -- Reach is along the ground: a carpet hovering at its clearance 2 m away can be stepped onto, not one 3.5 m away.
+  local hover = { pos = world.move(w.pos, 0, 2, 0) }
+  hover.pos.alt = w.pos.alt + 2.5
+  expect(walker.near_carpet(w, hover), "2 m away, 2.5 m up")
+  hover.pos = world.move(w.pos, 0, 3.5, 0)
+  hover.pos.alt = w.pos.alt + 2.5
+  expect(not walker.near_carpet(w, hover), "3.5 m away")
+  hover.pos = world.move(w.pos, 0, 1, 0)
+  hover.pos.alt = w.pos.alt + 5
+  expect(not walker.near_carpet(w, hover), "5 m up")
+end
 -- Walking forward, then running, both on the ground.
 local start = w.pos
 input.inject("steer", 0, 1, 120)
