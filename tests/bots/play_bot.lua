@@ -268,19 +268,26 @@ end
 -- way again, or tries a step aside.
 local OFFSETS = { 0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.1, -2.1, 2.8 }
 local side_bias = 1
-local function walk_to(target, reach, why, seconds)
+local function walk_to(target_or_fn, reach, why, seconds)
   if not game.walker then return false end
   reach = reach or 2
+  local moving = type(target_or_fn) == "function"
+  local target = moving and target_or_fn() or target_or_fn
   local best, since = math.huge, 0
-  local way, wi
+  local way, wi, planned
   local function plan()
     local w = game.walker
+    planned = target
     way, wi = find_way(w.pos, target, w.pos.alt, reach), 1
   end
   plan()
   for _ = 1, math.floor((seconds or 90) * 60) do
     local w = game.walker
     if not w then return false end
+    if moving then -- (someone walking about: a new way when they have moved on)
+      target = target_or_fn() or target
+      if dist(target, planned) > 2 then plan() end
+    end
     local d = dist(w.pos, target)
     if d < reach then return true end
     local aim = target
@@ -388,7 +395,7 @@ local function fly_to(target, above, land, why)
     local diff = wrap(bearing(c.pos, target) - c.heading)
     local turn = math.max(-1, math.min(1, diff * 1.5))
     -- Speed to suit the distance (slow on the approach, stopping near), slow in sharp turns.
-    local want_speed = math.max(0, math.min(60, (d - 15) * 0.25))
+    local want_speed = math.max(0, math.min(d > 3000 and 150 or 60, (d - 15) * 0.25))
     local throttle = math.max(-1, math.min(1, (want_speed - c.speed) / 5))
     if math.abs(diff) > 1.2 then throttle = math.min(throttle, 0) end
     input.inject("steer", turn, throttle, 1)
@@ -553,17 +560,17 @@ end
 local function farrokh_person(where)
   for _, p in ipairs(where.plan.people or {}) do if p.name == "Farrokh" then return p end end
 end
-local function house_route(where)
-  local house = where.house
+local function house_route(where, building)
+  local house = building or where.house
   local door
   for _, d in ipairs(house.doors or {}) do if d.kind == "front" then door = d end end
   local x = door and door.pos or 0
   return places.to_world(P, house, x, 0, house.d / 2 + 2), places.to_world(P, house, x, 0, house.d / 2 - 1.5)
 end
-local function into_house(where, target, why)
-  local outside, inside = house_route(where)
-  go(outside, "Farrokh's door")
-  walk_to(inside, 1.2, "inside Farrokh's house", 30)
+local function into_house(where, target, why, building)
+  local outside, inside = house_route(where, building)
+  go(outside, building and "the door" or "Farrokh's door")
+  walk_to(inside, 1.2, building and "inside" or "inside Farrokh's house", 30)
   return walk_to(target, 1.5, why, 40)
 end
 local function stair(where)
@@ -573,6 +580,79 @@ local function stair(where)
   local bottom = world.move(g.origin, 0, g.stair.z1, g.stair.x, 0)
   bottom.alt = g.origin.alt
   return top, bottom
+end
+
+
+local forage_and_boil
+-- ---- living off the land ---------------------------------------------------
+local items = require("life.items")
+local smalllife = require("life.smalllife")
+local function holds(test)
+  for id, it in pairs(items.all()) do
+    if test(it, id) and pack.count(game.pack, id) > 0 then return true end
+  end
+  return false
+end
+local function has_fuel() return holds(function(it) return it.fuel end) end
+local function has_raw_water() return holds(function(it) return it.boiled == "boiled_water" end) end
+-- Water within a few metres of a point (the bearing to it), or nil.
+local function water_by(pos)
+  for _, d in ipairs({ 2, 5, 9, 14 }) do
+    for k = 0, 11 do
+      local a = k * math.pi / 6
+      if smalllife.water(world.move(pos, a, d, 0)) then return a, d end
+    end
+  end
+end
+-- A camp: dry land by water, out of the burnt valley (searched outwards from it).
+local function camp_site(from)
+  for _, r in ipairs({ 600, 1000, 1600, 2400, 3500 }) do
+    for k = 0, 15 do
+      local p = world.move(from, k * math.pi / 8 + r, r, 0, 0)
+      local _, _, depth = world.water(p)
+      if (depth or 0) < 0.1 and water_by(p) then return p end
+    end
+  end
+end
+-- The prologue's foraging: a camp by water beyond the ashes, gathering
+-- (water and firewood), a fire and boiling.
+local camp
+forage_and_boil = function(where)
+  if not camp then
+    camp = camp_site(where.square) or world.move(where.square, rand() * 2 * math.pi, 2000, 0, 0)
+    log("DO", string.format("looks for a camp by water beyond the ashes (%.1f km)", dist(me(), camp) / 1000))
+  end
+  if dist(me(), camp) > 60 or not game.walker then
+    if not fly_to(camp, 30, true, "a camp by water") then camp = nil return end
+  end
+  for _ = 1, 12 do
+    if not game.walker then return end
+    if not has_raw_water() and pack.count(game.pack, "boiled_water") == 0 then
+      local a, d = water_by(game.walker.pos)
+      if a then
+        walk_to(world.move(game.walker.pos, a, math.max(0, d - 1.5), 0, 0), 1, "the water's edge", 15)
+        face(world.move(game.walker.pos, a, 3, 0, 0))
+      end
+      log("DO", "fills the jar")
+      press("gather")
+    elseif not has_fuel() then
+      log("DO", "gathers firewood")
+      press("gather")
+      wait_watch(1)
+      if not has_fuel() then -- nothing here: a few steps on
+        walk_to(world.move(game.walker.pos, rand() * 2 * math.pi, 12, 0, 0), 2, "plants about the camp", 15)
+      end
+    else
+      log("DO", "lights a fire and boils water")
+      press("campfire")
+      wait_watch(2)
+      press("cook")
+      wait_watch(2)
+      if game.story.beat ~= "survival" then return end
+    end
+    wait_watch(0.5)
+  end
+  camp = nil -- (no luck here: another camp)
 end
 
 local function play_prologue()
@@ -594,12 +674,16 @@ local function play_prologue()
         local f = farrokh_person(where)
         if f then
           log("DO", "looks for Farrokh (" .. tostring(f.doing) .. ")")
-          if places.at(P, f.pos) then into_house(where, f.pos, "Farrokh") else go(f.pos, "Farrokh", 2) end
+          local bd = places.at(P, f.pos)
+          if bd and places.at(P, me()) ~= bd then into_house(where, f.pos, "Farrokh", bd)
+          elseif not bd then go(f.pos, "Farrokh", 2) end
           for _ = 1, 6 do
             if S.talked then break end
-            walk_to(f.pos, 1.6, "Farrokh", 10)
-            face(f.pos)
-            press("use")
+            walk_to(function() return f.pos end, 1.6, "Farrokh", 20)
+            if game.walker and dist(game.walker.pos, f.pos) < 3.4 then
+              face(f.pos)
+              press("use")
+            end
           end
         end
       else
@@ -660,13 +744,7 @@ local function play_prologue()
       if r then fly_to(r, 0, false, "ring " .. S.ring) end
       wait_watch(0.5)
     elseif b == "survival" then
-      if not game.walker then fly_to(world.move(me(), 0, 0, 0, 0), 0, true, "a camp") end
-      log("DO", "gathers, lights a fire and boils water")
-      for _ = 1, 3 do press("gather") wait_watch(1) end
-      press("campfire")
-      wait_watch(3)
-      for _ = 1, 3 do press("cook") wait_watch(2) end
-      game.gathered_now = game.gathered_now
+      forage_and_boil(where)
     elseif b == "leaving" then
       local away = world.move(where.square, rand() * 2 * math.pi, 3500, 0, 0)
       fly_to(away, 80, false, "out of the valley")
@@ -815,7 +893,7 @@ log("END", string.format("after %d ticks; prologue %s; saga %s; hp %d; codex %d 
     for _ in pairs(game.codex.entries or game.codex.known or {}) do n = n + 1 end
     return n
   end)()))
-local items = {}
-for id, n in pairs(pack.counts and pack.counts(game.pack) or {}) do items[#items + 1] = id .. " " .. n end
-if #items > 0 then log("END", "carrying " .. table.concat(items, ", ")) end
+local carried = {}
+for id, n in pairs(pack.counts and pack.counts(game.pack) or {}) do carried[#carried + 1] = id .. " " .. n end
+if #carried > 0 then log("END", "carrying " .. table.concat(carried, ", ")) end
 for what, n in pairs(troubles) do log("END", string.format("trouble x%d: %s", n, what)) end

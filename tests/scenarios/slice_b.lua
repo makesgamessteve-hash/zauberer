@@ -134,6 +134,10 @@ expect_eq(beat(), "flying")
 expect(prologue.can_fly(S) and game.carpet.limits.fly ~= false)
 -- The rug in the heir's arms is unrolled once they are up in the open.
 expect(not S.unrolled, "still in the cellar")
+local indoors = places.to_world(P, where.house, 0, 0, 0)
+indoors.alt = places.floor(P, indoors, places.origin(P, where.house).alt + 1) or indoors.alt
+stand(indoors)
+expect(places.at(P, game.walker.pos) and not S.unrolled, "not unrolled in the house")
 stand(world.move(where.square, 0, 0, 0, 0))
 expect(S.unrolled and world.distance(game.carpet.pos, game.walker.pos) < 3, "the carpet beside the heir")
 press("mount")

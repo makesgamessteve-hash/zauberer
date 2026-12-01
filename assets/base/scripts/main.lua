@@ -1295,9 +1295,11 @@ local function flight_tick(dt)
       end
       game.slept = nil
       -- The carpet that chose the heir is the rug in their arms: unrolled
-      -- beside them once they are up in the open air.
+      -- beside them once they are up in the open air (out of the cellar and
+      -- out of the house, where it could hover out of reach under a ceiling).
       if prologue.can_fly(game.story) and not game.story.unrolled and w and w.grounded
-        and w.pos.alt > world.ground_height(w.pos) - 0.5 then -- (up out of the cellar, off its stair)
+        and w.pos.alt > world.ground_height(w.pos) - 0.5 -- (up out of the cellar, off its stair)
+        and require("places.places").at(P, w.pos) == nil then
         local spot = world.move(w.pos, w.heading, 1.5, 0)
         spot.alt = w.pos.alt + carpet.CLEARANCE
         game.carpet.pos, game.carpet.speed, game.carpet.heading = spot, 0, w.heading
