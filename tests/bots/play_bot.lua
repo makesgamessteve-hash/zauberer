@@ -362,9 +362,47 @@ local function face(target)
   end
 end
 
+-- A carpet torn to the weft (burnt, skidded) is patched on the ground:
+-- thread (fibres, hide) gathered about, life or void mana channelled.
+local condition = require("flight.condition")
+local function mend()
+  local c = game.condition
+  if not c or c.integrity >= condition.AIRWORTHY + 5 then return true end
+  log("DO", string.format("mends the carpet (integrity %.0f)", c.integrity))
+  local items = require("life.items")
+  local function thread()
+    local n = 0
+    for id, st in pairs(game.pack.stacks) do n = n + (items.get(id).thread or 0) * st.count end
+    return n
+  end
+  for _ = 1, 12 do
+    if not game.walker or c.integrity >= condition.AIRWORTHY + 5 then break end
+    if thread() < condition.PATCH_THREAD then
+      press("gather")
+      wait(1)
+      if thread() < condition.PATCH_THREAD then
+        walk_to(world.move(game.walker.pos, rand() * 2 * math.pi, 15, 0, 0), 2, "fibres to patch with", 15)
+      end
+    else
+      walk_to(game.carpet.pos, walkerm.REACH - 0.5, "the carpet", 30)
+      local mage = game.magic.caster.mage
+      for _ = 1, 300 do
+        if (mage.mana.life or 0) >= condition.PATCH_MANA or (mage.mana.void or 0) >= condition.PATCH_MANA then break end
+        input.inject("channel", 1, 0, 1)
+        tick_once()
+      end
+      press("patch")
+      wait(1)
+    end
+  end
+  log("DO", string.format("the carpet's integrity is %.0f", c.integrity))
+  return c.integrity >= condition.AIRWORTHY
+end
+
 -- Onto the carpet (walking to it first).
 local function board()
   if not game.walker then return true end
+  if game.condition and game.condition.integrity < condition.AIRWORTHY then mend() end
   if not walk_to(game.carpet.pos, walkerm.REACH - 0.5, "the carpet", 120) then return false end
   press("mount")
   wait(0.5)
@@ -646,6 +684,10 @@ forage_and_boil = function(where)
   end
   if not game.walker then fly_to(world.move(me(), 0, 0, 0, 0), 0, true, "the ground") end
   if not game.walker then return end
+  if dist(game.walker.pos, game.carpet.pos) < 15 then -- (well away from the carpet: dry grass burns)
+    local away = bearing(game.carpet.pos, game.walker.pos)
+    walk_to(world.move(game.carpet.pos, away, 18, 0, 0), 2, "a place for a fire", 20)
+  end
   log("DO", "lays a fire, kindles it and boils water")
   press("campfire")
   local hearth = world.move(game.walker.pos, game.walker.heading, 0.6, 0)
