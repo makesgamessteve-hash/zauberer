@@ -261,16 +261,13 @@ Order and checkpoints:
   before writing five more chapters.
 - **6–9** fill out the rest.
 
-## 10. Decisions for you
+## 10. Decisions
 
-1. **Length.** 12–18 hours main path as proposed, or shorter (6–8 hours: three Circle
-   chapters, two lieutenants)?
-2. **Flight time.** "At most 4 km usually, 7 km at worst" (about 1 min at cruise, 2 at
-   worst), or stricter?
-3. **Who the enemies are.** Ash constructs and blighted beasts (keeps violence against
-   people off-screen), with raiders who surrender, or also human enemies who fight to the
-   end?
-4. **Losing Weaves.** Keep "slow players lose Weaves to Azhdar" (harder duel, never a
-   dead end), or let the player always secure all of them?
-5. **Start with step 1–2 only** (the March and guidance), then decide on the rest after
-   playing it?
+Taken on 2026-12-02:
+- length 12–18 hours;
+- at most 4 km between steps usually, never more than 7 km;
+- ash creatures, blighted beasts, mages and raiders who yield;
+- a slow player can lose Weaves (a harder duel, never a dead end);
+- proceed milestone by milestone, as fits.
+
+The detailed plan is in [02-implementation-plan.md](02-implementation-plan.md).
