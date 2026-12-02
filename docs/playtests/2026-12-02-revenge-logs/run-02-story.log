@@ -1,0 +1,217 @@
+BOT d1 07:57 START   style story, seed 2
+BOT d1 07:57 PLACE   Anarvan (village) 0.0 km
+BOT d1 07:57 DO      presses F5: the story begins
+BOT d1 07:00 BEAT    prologue: village
+BOT d1 07:01 DO      walks to the qanat outlet
+BOT d1 07:03 SAY     Codex: Umbrella acacia observed
+BOT d1 07:07 SAY     The door opens
+BOT d1 07:07 STORY   You fill the jar at the qanat outlet
+BOT d1 07:07 SAY     Codex: Grass observed
+BOT d1 07:07 SAY     The door closes
+BOT d1 07:18 PLACE   qanat outlet, Anarvan
+BOT d1 07:19 DO      walks to the goat pen
+BOT d1 07:26 PLACE   pen, Anarvan
+BOT d1 07:26 STORY   The goats crowd round for their fodder
+BOT d1 07:27 DO      walks to the orchard
+BOT d1 07:44 SAY     Taomung: Good day, traveller.
+BOT d1 07:44 SAY     Taomung: They say... Niqwaar falls to abandonment, they say.
+BOT d1 08:02 STORY   You pick three pomegranates
+BOT d1 08:02 DO      looks for Farrokh (work)
+BOT d1 08:02 DO      walks to the door
+BOT d1 08:27 PLACE   weaver, Anarvan
+BOT d1 08:28 SAY     Joseshu: Yes? What do you want?
+BOT d1 08:28 SAY     Joseshu: They say... Niqwaar falls to abandonment, they say.
+BOT d1 08:28 SAY     Joseshu: If you are going to Jaoan, it is 2 days' ride to the north.
+BOT d1 08:28 SAY     Joseshu: I know nothing of that.
+BOT d1 08:29 SAY     Joseshu: As for the gods... Magic is an abomination to us.
+BOT d1 08:29 SAY     The door opens
+BOT d1 08:31 SAY     The door closes
+BOT d1 09:00 STATUS  on foot, hp 100, food 68, water 67, rest 71, Anarvan (village) 0.0 km, story: village
+BOT d1 09:07 STUCK   could not walk to Farrokh (14 m short, against a wall)
+BOT d1 09:19 SAY     Farrokh: Good day, traveller.
+BOT d1 18:30 SAY     Dusk. A dark carpet comes down over the square.
+BOT d1 18:30 BEAT    prologue: arrival
+BOT d1 18:30 STORY   Farrokh lights the oil lamp with a word - "a weaver's sleight of hand", he smiles
+BOT d1 18:30 STORY   Dusk. A dark carpet comes down over the square.
+BOT d1 18:30 STATUS  on foot, hp 100, food 66, water 65, rest 68, Anarvan (village) 0.0 km, story: arrival
+BOT d1 18:30 SAY     Chuteshung: Yes? What do you want?
+BOT d1 18:32 STORY   Azhdar: "Give me the Weave!" No one understands him.
+BOT d1 18:42 SAY     Farrokh presses a plain rug and a small bag into your arms: "Hide. Don't come out, whatever you hear."
+BOT d1 18:42 BEAT    prologue: handover
+BOT d1 18:42 STORY   Farrokh presses a plain rug and a small bag into your arms: "Hide. Don't come out, whatever you hear."
+BOT d1 18:42 DO      runs to hide in the cellar
+BOT d1 18:42 DO      walks to Farrokh's door
+BOT d1 18:42 SAY     The door opens
+BOT d1 18:42 SAY     The door closes
+BOT d1 18:58 PLACE   weaver, Anarvan
+BOT d1 18:59 SAY     Farrokh: They say... Niqwaar falls to abandonment, they say.
+BOT d1 19:00 SAY     Farrokh: If you are going to Jaoan, it is 2 days' ride to the north.
+BOT d1 19:00 SAY     Farrokh: I know nothing of that.
+BOT d1 19:00 SAY     Farrokh: As for the gods... Magic is an abomination to us.
+BOT d1 19:01 SAY     Farrokh: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 19:02 SAY     Farrokh: There is nothing that needs doing, thank the gods.
+BOT d1 19:02 SAY     The door closes
+BOT d1 19:20 SAY     The door opens
+BOT d1 19:24 SAY     The door closes
+BOT d1 19:30 STUCK   could not walk to the hatch (6 m short, against a wall (roof tile at 0.0 m, y 3.0..8.1, feet 0.0), inside a building)
+BOT d1 19:46 STUCK   could not walk to the foot of the cellar stair (6 m short, against a wall (wall plaster at 0.0 m, y 2.1..3.0, feet 0.0), inside a building)
+BOT d1 19:47 DO      runs to hide in the cellar
+BOT d1 19:47 DO      walks to Farrokh's door
+BOT d1 20:30 SAY     Empty
+BOT d1 20:30 SAY     The hatch closes over you. The cellar is warded.
+BOT d1 20:31 BEAT    prologue: hiding
+BOT d1 20:31 STORY   The hatch closes over you. The cellar is warded.
+BOT d1 20:31 STORY   Fire roars over the roofs.
+BOT d1 20:31 HARM    impact: 10 (health 91), Anarvan (village) 0.0 km
+BOT d1 20:31 DO      runs from the fire
+BOT d1 20:34 SAY     Taken silk 3
+BOT d1 20:34 PLACE   weaver, Anarvan
+BOT d1 20:34 HURT    The ground is scorching: get away from the fire!
+BOT d1 20:34 HURT    You are burning: get out of the fire!
+BOT d1 20:34 HARM    heat: 56 (health 34), weaver, Anarvan
+BOT d1 20:34 DO      runs from the fire
+BOT d1 20:36 HURT    You are burning: get out of the fire!
+BOT d1 20:36 HURT    You are defeated (heat)
+BOT d1 20:36 HARM    heat: 34 (health 0), weaver, Anarvan
+BOT d1 20:36 DOWN    the heir is defeated
+BOT d1 20:36 HURT    You get up again
+BOT d1 20:36 HURT    You get up again, away from the danger
+BOT d1 20:41 STORY   Screams in the street.
+BOT d1 20:52 STORY   Farrokh's magic flares, blue and bright, and is gone.
+BOT d1 21:00 STATUS  on the carpet, hp 65, food 55, water 54, rest 51, Anarvan (village) 0.1 km, story: hiding
+BOT d1 21:03 STORY   Azhdar burns carpet after carpet: "Where is it?"
+BOT d1 21:10 HURT    The ground is scorching: get away from the fire!
+BOT d1 21:11 HARM    heat: 6 (health 67), Anarvan (village) 0.1 km
+BOT d1 21:11 HURT    You are burning: get out of the fire!
+BOT d1 21:11 HARM    heat: 8 (health 59), Anarvan (village) 0.1 km
+BOT d1 21:12 HARM    heat: 10 (health 49), Anarvan (village) 0.1 km
+BOT d1 21:12 HARM    heat: 10 (health 39), Anarvan (village) 0.1 km
+BOT d1 21:12 HARM    heat: 10 (health 29), Anarvan (village) 0.1 km
+BOT d1 21:13 HARM    heat: 10 (health 19), Anarvan (village) 0.1 km
+BOT d1 21:13 HARM    heat: 10 (health 9), Anarvan (village) 0.1 km
+BOT d1 21:13 HURT    You are defeated (heat)
+BOT d1 21:13 HARM    heat: 9 (health 0), Anarvan (village) 0.1 km
+BOT d1 21:13 DOWN    the heir is defeated
+BOT d1 21:14 STORY   "It is near. I feel it near." Then hoofbeats, and silence.
+BOT d1 21:15 HURT    You are burning: get out of the fire!
+BOT d1 21:15 HURT    You are defeated (heat)
+BOT d1 21:15 SAY     The carpet is badly torn
+BOT d1 21:15 HURT    You get up again
+BOT d1 21:15 HURT    You get up again, away from the danger
+BOT d1 21:15 SAY     Codex: Red deer observed
+BOT d2 06:00 SAY     Morning. You climb out. Anarvan is ash, and no one is left.
+BOT d2 06:00 BEAT    prologue: ashes
+BOT d2 06:00 STORY   Morning. You climb out. Anarvan is ash, and no one is left.
+BOT d2 06:00 STATUS  on the carpet, hp 53, food 53, water 52, rest 48, Anarvan (village) 0.1 km, story: ashes
+BOT d2 06:00 DO      climbs out of the cellar
+BOT d2 06:00 DO      flies to the ground (0.0 km)
+BOT d2 06:00 DO      steps off the carpet
+BOT d2 06:00 DO      walks to the ruins of the house
+BOT d2 06:09 PLACE   pen, Anarvan
+BOT d2 06:14 PLACE   weaver, Anarvan
+BOT d2 06:14 STORY   You bury Farrokh and light a lamp. (Journal)
+BOT d2 06:15 DO      goes back down into the cellar
+BOT d2 06:15 DO      walks to Farrokh's door
+BOT d2 06:17 PLACE   weaver, Anarvan
+BOT d2 06:49 STUCK   could not walk to the hatch (3 m short, against a wall (wall plaster at 0.0 m, y 0.0..3.0, feet 0.0), inside a building)
+BOT d2 07:03 SAY     Empty
+BOT d2 07:03 STUCK   could not walk to the foot of the cellar stair (1 m short, against a wall (wall plaster at 0.0 m, y 0.0..3.0, feet 0.1), inside a building)
+BOT d2 07:05 DO      goes back down into the cellar
+BOT d2 07:05 DO      walks to Farrokh's door
+BOT d2 07:05 SAY     Taken dyed cloth 2, coin 9
+BOT d2 07:07 PLACE   weaver, Anarvan
+BOT d2 07:39 STUCK   could not walk to the hatch (3 m short, against a wall (wall plaster at 0.0 m, y 0.0..3.0, feet 0.0), inside a building)
+BOT d2 07:53 SAY     Empty
+BOT d2 07:55 STUCK   could not walk to the foot of the cellar stair (5 m short, against a wall (wall plaster at 0.0 m, y 2.1..3.0, feet 0.0), inside a building)
+BOT d2 07:56 DO      goes back down into the cellar
+BOT d2 07:56 DO      walks to Farrokh's door
+BOT d2 08:17 SAY     Empty
+BOT d2 08:45 SAY     The cellar is larger than a cellar should be.
+BOT d2 08:45 BEAT    prologue: sanctum
+BOT d2 08:45 STORY   The cellar is larger than a cellar should be.
+BOT d2 08:55 STUCK   could not walk to a shelf in the sanctum (1 m short)
+BOT d2 08:57 SAY     Found Farrokh's letter
+BOT d2 08:57 STORY   A letter in Farrokh's hand. It breaks off. (Journal)
+BOT d2 09:00 STATUS  on foot, hp 100, food 38, water 37, rest 25, Anarvan (village) 0.0 km, story: sanctum
+BOT d2 09:01 SAY     Found the Primer
+BOT d2 09:01 STORY   Farrokh's Primer: Kindle, Light and Lift
+BOT d2 09:03 SAY     Found the endless bag
+BOT d2 09:03 SAY     The rug is warm. Sleep on it.
+BOT d2 09:04 BEAT    prologue: carpet
+BOT d2 09:04 STORY   The endless bag: it opens into a fold larger than a house
+BOT d2 09:04 STORY   The rug is warm. Sleep on it.
+BOT d2 09:04 SAY     You eat pomegranate
+BOT d2 09:04 DO      eats
+BOT d2 09:04 DO      lies down on the rug to sleep
+BOT d2 15:04 SAY     In a dream the carpet chooses you. It stirs under your hands.
+BOT d2 15:04 SAY     You unroll the rug: it hovers beside you, waiting
+BOT d2 15:04 BEAT    prologue: flying
+BOT d2 15:04 STORY   In a dream the carpet chooses you. It stirs under your hands.
+BOT d2 15:04 STATUS  on foot, hp 100, food 32, water 23, rest 99, Anarvan (village) 0.0 km, story: flying
+BOT d2 15:04 DO      steps onto the carpet
+BOT d2 15:04 DO      flies to ring 1 (0.3 km)
+BOT d2 15:14 STORY   Ring 1 of 4
+BOT d2 15:14 DO      flies to ring 2 (0.4 km)
+BOT d2 15:26 STORY   Ring 2 of 4
+BOT d2 15:26 DO      flies to ring 3 (0.5 km)
+BOT d2 15:38 STORY   Ring 3 of 4
+BOT d2 15:38 DO      flies to ring 4 (0.6 km)
+BOT d2 15:51 SAY     The stores are burnt. Forage, and boil water.
+BOT d2 15:51 BEAT    prologue: survival
+BOT d2 15:51 STORY   You can fly.
+BOT d2 15:51 STORY   The stores are burnt. Forage, and boil water.
+BOT d2 15:51 DO      looks for firewood beyond the ashes (1.2 km)
+BOT d2 15:51 DO      flies to a camp beyond the ashes (1.2 km)
+BOT d2 15:55 SEE     deer
+BOT d2 16:09 DO      steps off the carpet
+BOT d2 16:09 SAY     Gathered dry grass 2
+BOT d2 16:09 SAY     Codex: Grass studied
+BOT d2 16:10 SAY     You eat pomegranate
+BOT d2 16:10 DO      eats
+BOT d2 16:10 SAY     You drink river water
+BOT d2 16:10 DO      drinks
+BOT d2 16:10 DO      eats
+BOT d2 16:10 SAY     Gathered acacia gum 2
+BOT d2 16:10 SAY     Codex: Umbrella acacia studied
+BOT d2 16:15 SAY     nothing to gather here
+BOT d2 16:19 SAY     Gathered dry grass 1
+BOT d2 16:39 SAY     Gathered dry grass 2
+BOT d2 16:39 SAY     Codex: Grass understood
+BOT d2 16:39 SAY     Gathered dry grass 3
+BOT d2 16:40 DO      has 0.4 kg of firewood
+BOT d2 16:40 DO      looks for firewood beyond the ashes (1.8 km)
+BOT d2 16:46 DO      steps onto the carpet
+BOT d2 16:46 DO      flies to a camp beyond the ashes (1.8 km)
+BOT d2 17:12 DO      steps off the carpet
+BOT d2 17:12 SAY     Gathered dry grass 1
+BOT d2 17:13 DO      has 0.5 kg of firewood
+BOT d2 17:18 DO      lays a fire, kindles it and boils water
+BOT d2 17:18 SAY     A campfire of 0.4 kg laid: light it
+BOT d2 17:19 DO      the fire burns
+BOT d2 17:19 SAY     Cooked boiled water 1
+BOT d2 17:19 SAY     Follow the scorched earth Azhdar left, out of the valley.
+BOT d2 17:19 BEAT    prologue: leaving
+BOT d2 17:19 STORY   Follow the scorched earth Azhdar left, out of the valley.
+BOT d2 17:19 HURT    The ground is scorching: get away from the fire!
+BOT d2 17:19 HURT    You are burning: get out of the fire!
+BOT d2 17:19 HARM    heat: 11 (health 90), Anarvan (village) 0.9 km
+BOT d2 17:19 DO      runs from the fire
+BOT d2 17:21 HURT    You are burning: get out of the fire!
+BOT d2 17:21 HARM    heat: 16 (health 74), Anarvan (village) 0.9 km
+BOT d2 17:24 HURT    The ground is scorching: get away from the fire!
+BOT d2 17:24 HARM    heat: 11 (health 62), Anarvan (village) 0.9 km
+BOT d2 17:24 DO      runs from the fire
+BOT d2 17:27 HURT    You get up again
+BOT d2 17:27 HARM    heat: 62 (health 50), Anarvan (village) 0.0 km
+BOT d2 17:27 DO      flies to out of the valley (3.5 km)
+BOT d2 17:56 SAY     You leave the valley behind.
+BOT d2 17:56 BEAT    prologue: done
+BOT d2 17:56 STORY   You leave the valley behind.
+BOT d2 17:56 SAGA    Smoke over Senmura: the Ashen were there
+BOT d2 17:56 SAGA    Story: The trail of ash
+BOT d2 17:56 SAGA    They say the old herbalist lives near Jaoan, 2 days' ride to the north.
+BOT d2 18:00 STATUS  on the carpet, hp 73, food 42, water 37, rest 79, Anarvan (village) 3.0 km, story: done
+BOT d2 18:05 DO      flies to the trail of ash (426.1 km)
+BOT d2 18:45 SAGA    They say the old herbalist lives near Jaoan, 2 days' ride to the north-east.
+BOT d2 19:06 SAGA    They say the old herbalist lives near Jaoan, 1 days' ride to the north-east.
+BOT d2 21:00 STATUS  on the carpet, hp 100, food 29, water 25, rest 60, Anarvan (village) 3.0 km, story: done

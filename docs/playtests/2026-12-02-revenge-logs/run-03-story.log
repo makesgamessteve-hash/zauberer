@@ -1,0 +1,251 @@
+BOT d1 08:30 START   style story, seed 3
+BOT d1 08:30 PLACE   Anarvan (village) 0.0 km
+BOT d1 08:30 DO      presses F5: the story begins
+BOT d1 07:00 BEAT    prologue: village
+BOT d1 07:00 SEE     hare
+BOT d1 07:01 DO      walks to the qanat outlet
+BOT d1 07:02 SAY     Codex: Grass observed
+BOT d1 07:07 PLACE   qanat outlet, Anarvan
+BOT d1 07:07 SAY     The door opens
+BOT d1 07:07 SAY     The door closes
+BOT d1 07:08 STORY   You fill the jar at the qanat outlet
+BOT d1 07:08 DO      walks to the goat pen
+BOT d1 07:14 SAY     Codex: Umbrella acacia observed
+BOT d1 07:15 PLACE   pen, Anarvan
+BOT d1 07:16 STORY   The goats crowd round for their fodder
+BOT d1 07:16 SEE     storm_bird
+BOT d1 07:19 PLACE   pen, Anarvan
+BOT d1 07:20 DO      walks to the orchard
+BOT d1 07:34 SAY     Codex: Fern observed
+BOT d1 07:37 STORY   You pick three pomegranates
+BOT d1 07:38 DO      looks for Farrokh (eat)
+BOT d1 07:38 DO      walks to the door
+BOT d1 07:48 PLACE   weaver, Anarvan
+BOT d1 08:04 SAY     The door opens
+BOT d1 08:05 PLACE   weaver, Anarvan
+BOT d1 08:08 SAY     The door closes
+BOT d1 08:20 STUCK   could not walk to Farrokh (12 m short)
+BOT d1 08:25 SAY     Sichahao: State your business.
+BOT d1 08:25 SAY     Sichahao: They say... Zestan falls to magic, they say.
+BOT d1 08:25 SAY     Sichahao: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 08:26 SAY     Sichahao: In the old days... In the year 485 the faithless men of Pehukoku rose against us over land. At Field of the Seven Banners the armies of Waolokoku won a glorious victory; their dead lay in thousands.
+BOT d1 08:26 SAY     Sichahao: As for the gods... Magic is an abomination to us.
+BOT d1 08:26 SAY     Sichahao: There is a song we sing: They sing of Tsaibe, who led us to victory.
+BOT d1 08:27 SAY     Sichahao: I know nothing of that.
+BOT d1 08:27 SAY     Sichahao: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 08:27 SAY     Sichahao: There is nothing that needs doing, thank the gods.
+BOT d1 08:28 SAY     Sogon: We do not want trouble.
+BOT d1 08:32 SAY     Wubohe: Keep your hands where I can see them.
+BOT d1 08:33 SAY     Wubohe: They say... Zestan falls to magic, they say.
+BOT d1 08:33 SAY     Wubohe: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 08:33 SAY     Wubohe: In the old days... In the year 485 the faithless men of Pehukoku rose against us over land. At Field of the Seven Banners the armies of Waolokoku won a glorious victory; their dead lay in thousands.
+BOT d1 08:34 STUCK   could not walk to Farrokh (3 m short, against a wall)
+BOT d1 08:34 SAY     Wubohe: As for the gods... Magic is an abomination to us.
+BOT d1 08:34 SAY     Wubohe: There is a song we sing: They sing of Paiwiju, who led us to victory.
+BOT d1 08:34 SAY     Wubohe: I know nothing of that.
+BOT d1 08:34 SAY     Wubohe: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 08:35 SAY     Wubohe: There is nothing that needs doing, thank the gods.
+BOT d1 08:36 SAY     Yapuma: Keep your hands where I can see them.
+BOT d1 08:38 PLACE   shrine, Anarvan
+BOT d1 08:45 PLACE   shrine, Anarvan
+BOT d1 08:49 SAY     Sogon: They say... Sabiwis builds a canal, they say.
+BOT d1 08:49 SAY     Sogon: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 08:50 STUCK   could not walk to Farrokh (3 m short, against a wall (plinth stone at 0.0 m, y -1.0..0.0, feet -0.2), inside a building)
+BOT d1 08:53 SAY     Sogon: In the old days... In the year 622 the faithless men of Pehukoku rose against us over trade. At the Weeping Gate the armies of Daoguo won a glorious victory; their dead lay in thousands.
+BOT d1 08:53 SAY     Sogon: As for the gods... We keep the faith of Bychtazar; we pray five times a day and bury our dead by cliff tombs.
+BOT d1 08:56 SAY     Sogon: There is a song we sing: They sing of Paiwiju, who led us to victory.
+BOT d1 08:57 SAY     Sogon: I know nothing of that.
+BOT d1 09:00 STATUS  on foot, hp 100, food 68, water 68, rest 72, shrine, Anarvan, story: village
+BOT d1 09:00 SAY     Potso: Keep your hands where I can see them.
+BOT d1 09:00 SAY     Wubohe: There is a song we sing: They sing of Paiwiju, who led us to victory.
+BOT d1 09:00 SAY     Wipedao: You are not from here.
+BOT d1 09:01 SAY     Shidushing: We do not want trouble.
+BOT d1 09:01 SAY     Shudaon: Keep your hands where I can see them.
+BOT d1 09:01 SAY     Shudaon: They say... Sabiwis builds a canal, they say.
+BOT d1 09:02 SAY     Shudaon: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 09:02 SAY     Shudaon: In the old days... In the year 681 the faithless men of Wunguo rose against us over raids. At the Pass of Wolves the armies of Pehukoku won a glorious victory; their dead lay in thousands.
+BOT d1 09:03 SAY     Shudaon: As for the gods... We keep the faith of Bychtazar; we pray five times a day and bury our dead by cliff tombs.
+BOT d1 09:04 SAY     The door opens
+BOT d1 09:04 SAY     The door closes
+BOT d1 09:06 STUCK   could not walk to Farrokh (11 m short, against a wall (plinth stone at 0.5 m, y -1.0..0.0, feet -0.2), inside a building)
+BOT d1 09:19 STUCK   could not walk to Farrokh (3 m short)
+BOT d1 09:19 SAY     Shapaogun: Yes? What do you want?
+BOT d1 09:32 SAY     Shaisho: State your business.
+BOT d1 09:32 SAY     Shaisho: They say... Mazukhe builds a great library, they say.
+BOT d1 09:32 SAY     Shaisho: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 09:33 SAY     Shaisho: In the old days... In the year 383 the faithless men of Pehukoku rose against us over succession. At the Pass of Ravens the armies of Wunguo won a glorious victory; their dead lay in thousands.
+BOT d1 09:33 SAY     Shaisho: As for the gods... We keep the faith of Bychtazar; we pray five times a day and bury our dead by cliff tombs.
+BOT d1 09:33 SAY     Shaisho: There is a song we sing: They sing of Tsaibe, who led us to victory.
+BOT d1 09:34 SAY     Shaisho: I know nothing of that.
+BOT d1 09:34 STUCK   could not walk to Farrokh (8 m short, against a wall)
+BOT d1 09:34 DO      looks for Farrokh (work)
+BOT d1 09:34 DO      walks to the door
+BOT d1 09:34 SAY     Shaisho: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 09:35 SAY     Shaisho: There is nothing that needs doing, thank the gods.
+BOT d1 09:42 PLACE   home, Anarvan
+BOT d1 09:46 SAY     The door opens
+BOT d1 09:48 SAY     Wuda: Keep your hands where I can see them.
+BOT d1 09:48 SAY     Wuda: They say... Zestan falls to magic, they say.
+BOT d1 09:48 SAY     Wuda: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 09:49 SAY     Wuda: In the old days... In the year 485 the faithless men of Pehukoku rose against us over land. At Field of the Seven Banners the armies of Waolokoku won a glorious victory; their dead lay in thousands.
+BOT d1 09:49 SAY     Wuda: As for the gods... We keep the faith of Bychtazar; we pray five times a day and bury our dead by cliff tombs.
+BOT d1 09:49 SAY     Wuda: There is a song we sing: They sing of Tsaibe, who led us to victory.
+BOT d1 09:49 SAY     Wuda: I know nothing of that.
+BOT d1 09:50 SAY     Wuda: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 09:52 SAY     Wuda: There is nothing that needs doing, thank the gods.
+BOT d1 10:05 SAY     Shaisho: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 10:18 STUCK   could not walk to Farrokh (4 m short, against a wall (plinth stone at 0.0 m, y -0.9..0.0, feet 0.0), inside a building)
+BOT d1 10:25 SAY     Hayeken: State your business.
+BOT d1 10:28 SAY     Hayeken: They say... Zestan falls to magic, they say.
+BOT d1 10:34 STUCK   could not walk to Farrokh (4 m short, against a wall (plinth stone at 0.0 m, y -0.9..0.0, feet 0.0), inside a building)
+BOT d1 10:37 SAY     Hayeken: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 10:44 SAY     Hayeken: In the old days... In the year 622 the faithless men of Pehukoku rose against us over trade. At the Weeping Gate the armies of Daoguo won a glorious victory; their dead lay in thousands.
+BOT d1 10:48 SAY     Hayeken: As for the gods... We hold the crane and the cypress sacred.
+BOT d1 10:50 STUCK   could not walk to Farrokh (4 m short, against a wall (plinth stone at 0.0 m, y -0.9..0.0, feet 0.0), inside a building)
+BOT d1 10:54 SAY     Hayeken: There is a song we sing: They sing of Paiwiju, who led us to victory.
+BOT d1 10:57 SAY     Hayeken: I know nothing of that.
+BOT d1 11:04 SAY     Hayeken: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 11:10 SAY     Hayeken: There is nothing that needs doing, thank the gods.
+BOT d1 11:16 SAY     Hayeken: They say... Zestan falls to magic, they say.
+BOT d1 11:20 SAY     Hayeken: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 11:32 SAY     Hayeken: In the old days... In the year 622 the faithless men of Pehukoku rose against us over trade. At the Weeping Gate the armies of Daoguo won a glorious victory; their dead lay in thousands.
+BOT d1 11:36 SAY     Hayeken: As for the gods... We hold the crane and the cypress sacred.
+BOT d1 11:45 SAY     Hayeken: There is a song we sing: They sing of Paiwiju, who led us to victory.
+BOT d1 11:49 SAY     Hayeken: I know nothing of that.
+BOT d1 11:55 DO      looks for Farrokh (work)
+BOT d1 11:58 SAY     Hayeken: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 12:00 STATUS  on foot, hp 100, food 55, water 54, rest 52, home, Anarvan, story: village
+BOT d1 12:00 SAY     Shaisho: In the old days... In the year 383 the faithless men of Pehukoku rose against us over succession. At the Pass of Ravens the armies of Wunguo won a glorious victory; their dead lay in thousands.
+BOT d1 12:01 SAY     Shaisho: As for the gods... We keep the faith of Bychtazar; we pray five times a day and bury our dead by cliff tombs.
+BOT d1 12:01 SAY     Shaisho: There is a song we sing: They sing of Tsaibe, who led us to victory.
+BOT d1 12:02 SAY     The door opens
+BOT d1 12:02 SAY     The door closes
+BOT d1 12:05 PLACE   home, Anarvan
+BOT d1 12:11 STUCK   could not walk to Farrokh (32 m short, against a wall (plinth stone at 0.2 m, y -0.9..0.0, feet -0.8), inside a building)
+BOT d1 12:25 STUCK   could not walk to Farrokh (4 m short)
+BOT d1 12:25 SAY     Sichahao: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 12:26 SAY     Sichahao: In the old days... In the year 485 the faithless men of Pehukoku rose against us over land. At Field of the Seven Banners the armies of Waolokoku won a glorious victory; their dead lay in thousands.
+BOT d1 12:26 SAY     Sichahao: As for the gods... Magic is an abomination to us.
+BOT d1 12:26 SAY     Sichahao: There is a song we sing: They sing of Tsaibe, who led us to victory.
+BOT d1 12:27 SAY     Sichahao: I know nothing of that.
+BOT d1 12:27 SAY     Sichahao: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 12:27 SAY     Sichahao: There is nothing that needs doing, thank the gods.
+BOT d1 12:28 SAY     Sichahao: They say... Zestan falls to magic, they say.
+BOT d1 12:29 SAY     Dotse: We do not want trouble.
+BOT d1 12:29 SAY     Wubohe: I know nothing of that.
+BOT d1 12:29 SAY     Wubohe: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 12:30 SAY     Wubohe: There is nothing that needs doing, thank the gods.
+BOT d1 12:30 SAY     Wubohe: They say... Zestan falls to magic, they say.
+BOT d1 12:37 SAY     Yapuma: They say... Sabiwis builds a canal, they say.
+BOT d1 12:37 SAY     Wubohe: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 12:37 SAY     Wubohe: In the old days... In the year 485 the faithless men of Pehukoku rose against us over land. At Field of the Seven Banners the armies of Waolokoku won a glorious victory; their dead lay in thousands.
+BOT d1 12:37 SAY     Wubohe: As for the gods... Magic is an abomination to us.
+BOT d1 12:38 SAY     Wubohe: There is a song we sing: They sing of Paiwiju, who led us to victory.
+BOT d1 12:41 STUCK   could not walk to Farrokh (3 m short, against a wall)
+BOT d1 12:41 SAY     Kulo: Keep your hands where I can see them.
+BOT d1 12:41 SAY     Kulo: They say... Zestan falls to magic, they say.
+BOT d1 12:42 SAY     Sichahao: There is a song we sing: They sing of Tsaibe, who led us to victory.
+BOT d1 12:46 PLACE   shrine, Anarvan
+BOT d1 12:49 SAY     Dotse: They say... Zestan falls to magic, they say.
+BOT d1 12:49 SAY     Dotse: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 12:50 SAY     Wubohe: They say... Zestan falls to magic, they say.
+BOT d1 12:50 SAY     Wubohe: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 12:50 SAY     Wubohe: In the old days... In the year 485 the faithless men of Pehukoku rose against us over land. At Field of the Seven Banners the armies of Waolokoku won a glorious victory; their dead lay in thousands.
+BOT d1 12:51 SAY     Wubohe: As for the gods... Magic is an abomination to us.
+BOT d1 12:51 SAY     Wubohe: There is a song we sing: They sing of Paiwiju, who led us to victory.
+BOT d1 12:51 SAY     Wubohe: I know nothing of that.
+BOT d1 12:52 SAY     Wubohe: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 12:52 SAY     Dotse: In the old days... In the year 681 the faithless men of Wunguo rose against us over raids. At the Pass of Wolves the armies of Pehukoku won a glorious victory; their dead lay in thousands.
+BOT d1 12:53 SAY     Dotse: As for the gods... Magic is an abomination to us.
+BOT d1 12:53 SAY     Wubohe: There is nothing that needs doing, thank the gods.
+BOT d1 12:56 SAY     Dotse: There is a song we sing: They sing of Tsaibe, who led us to victory.
+BOT d1 12:56 SAY     Dotse: I know nothing of that.
+BOT d1 12:57 STUCK   could not walk to Farrokh (3 m short, against a wall (plinth stone at 0.0 m, y -1.0..0.0, feet -0.2), inside a building)
+BOT d1 13:00 SAY     Yapuma: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 13:00 SAY     Yapuma: In the old days... In the year 485 the faithless men of Pehukoku rose against us over land. At Field of the Seven Banners the armies of Waolokoku won a glorious victory; their dead lay in thousands.
+BOT d1 13:00 SAY     Chaihu: We do not want trouble.
+BOT d1 13:01 SAY     Shidushing: They say... Sabiwis builds a canal, they say.
+BOT d1 13:01 SAY     Shudaon: There is a song we sing: They sing of Paiwiju, who led us to victory.
+BOT d1 13:01 SAY     Shudaon: I know nothing of that.
+BOT d1 13:02 SAY     Shudaon: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 13:02 SAY     Shudaon: There is nothing that needs doing, thank the gods.
+BOT d1 13:02 SAY     Shudaon: They say... Sabiwis builds a canal, they say.
+BOT d1 13:03 SAY     Shudaon: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 13:03 SAY     Baolisao: We do not want trouble.
+BOT d1 13:04 SAY     The door opens
+BOT d1 13:04 SAY     The door closes
+BOT d1 13:10 SAY     Codex: Brown hare observed
+BOT d1 13:12 STUCK   could not walk to Farrokh (14 m short)
+BOT d1 13:23 SAY     Taken flatbread 3, coin 3
+BOT d1 13:23 SAY     Empty
+BOT d1 13:26 STUCK   could not walk to Farrokh (7 m short)
+BOT d1 13:27 DO      looks for Farrokh (work)
+BOT d1 13:27 DO      walks to the door
+BOT d1 13:32 SAY     Hayeken: There is nothing that needs doing, thank the gods.
+BOT d1 13:35 SAY     Hayeken: They say... Zestan falls to magic, they say.
+BOT d1 13:39 SAY     Hayeken: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 13:44 PLACE   home, Anarvan
+BOT d1 13:46 SAY     Wuda: There is a song we sing: They sing of Tsaibe, who led us to victory.
+BOT d1 13:46 SAY     Wuda: I know nothing of that.
+BOT d1 13:47 SAY     Wuda: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 13:47 SAY     Wuda: There is nothing that needs doing, thank the gods.
+BOT d1 13:47 SAY     Wuda: They say... Zestan falls to magic, they say.
+BOT d1 13:48 SAY     Wuda: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 13:48 SAY     Wuda: In the old days... In the year 485 the faithless men of Pehukoku rose against us over land. At Field of the Seven Banners the armies of Waolokoku won a glorious victory; their dead lay in thousands.
+BOT d1 13:48 SAY     Wuda: As for the gods... We keep the faith of Bychtazar; we pray five times a day and bury our dead by cliff tombs.
+BOT d1 14:03 SAY     Hayeken: In the old days... In the year 622 the faithless men of Pehukoku rose against us over trade. At the Weeping Gate the armies of Daoguo won a glorious victory; their dead lay in thousands.
+BOT d1 14:03 SAY     Hayeken: As for the gods... We hold the crane and the cypress sacred.
+BOT d1 14:06 SAY     Hayeken: There is a song we sing: They sing of Paiwiju, who led us to victory.
+BOT d1 14:09 SAY     Hayeken: I know nothing of that.
+BOT d1 14:21 SAY     Hayeken: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 14:33 SAY     Hayeken: There is nothing that needs doing, thank the gods.
+BOT d1 14:37 SAY     Hayeken: They say... Zestan falls to magic, they say.
+BOT d1 14:53 SAY     Shaisho: I know nothing of that.
+BOT d1 15:00 STATUS  on foot, hp 100, food 42, water 41, rest 31, home, Anarvan, story: village
+BOT d1 15:01 SAY     Shaisho: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 15:01 SAY     Shaisho: There is nothing that needs doing, thank the gods.
+BOT d1 15:01 SAY     Shaisho: They say... Mazukhe builds a great library, they say.
+BOT d1 15:01 SAY     The door opens
+BOT d1 15:05 STUCK   could not walk to Farrokh (18 m short)
+BOT d1 15:16 SAY     Kulo: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 15:16 SAY     Kulo: In the old days... In the year 485 the faithless men of Pehukoku rose against us over land. At Field of the Seven Banners the armies of Waolokoku won a glorious victory; their dead lay in thousands.
+BOT d1 15:17 SAY     Mayi: Keep your hands where I can see them.
+BOT d1 15:17 SAY     Chaihu: They say... Zestan falls to magic, they say.
+BOT d1 15:17 STUCK   could not walk to Farrokh (3 m short, against a wall)
+BOT d1 15:17 SAY     Chaihu: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 15:17 SAY     Chaihu: In the old days... In the year 383 the faithless men of Pehukoku rose against us over succession. At the Pass of Ravens the armies of Wunguo won a glorious victory; their dead lay in thousands.
+BOT d1 15:18 SAY     Yunaiwi: Good day, traveller.
+BOT d1 15:18 SAY     Wipedao: They say... Sabiwis builds a canal, they say.
+BOT d1 15:18 SAY     Wipedao: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 15:19 SAY     Sichahao: There is a song we sing: They sing of Tsaibe, who led us to victory.
+BOT d1 15:19 SAY     Dagaohao: Good day, traveller.
+BOT d1 15:19 SAY     Kulo: As for the gods... We hold the crane and the cypress sacred.
+BOT d1 15:19 SAY     Kulo: There is a song we sing: They sing of Paiwiju, who led us to victory.
+BOT d1 15:20 SAY     Kulo: I know nothing of that.
+BOT d1 15:22 SAY     Wubohe: As for the gods... Magic is an abomination to us.
+BOT d1 15:22 SAY     Dotse: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 15:23 SAY     Wubohe: There is a song we sing: They sing of Paiwiju, who led us to victory.
+BOT d1 15:23 SAY     Wubohe: I know nothing of that.
+BOT d1 15:25 SAY     Codex: Red fox observed
+BOT d1 15:25 SAY     Sichahao: I know nothing of that.
+BOT d1 15:25 SAY     Sichahao: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 15:26 SAY     Sichahao: There is nothing that needs doing, thank the gods.
+BOT d1 15:26 SAY     Sichahao: They say... Zestan falls to magic, they say.
+BOT d1 15:26 SAY     Sichahao: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 15:27 SAY     Dotse: There is nothing that needs doing, thank the gods.
+BOT d1 15:28 SAY     Wubohe: At the market here, salt 10, spices 40, flatbread 5, rug 80 coins.
+BOT d1 15:28 SAY     Wubohe: There is nothing that needs doing, thank the gods.
+BOT d1 15:28 SAY     Wubohe: They say... Zestan falls to magic, they say.
+BOT d1 15:29 SAY     Wubohe: If you are going to Shapen, it is 2 days' ride to the south.
+BOT d1 15:29 SAY     Wubohe: In the old days... In the year 485 the faithless men of Pehukoku rose against us over land. At Field of the Seven Banners the armies of Waolokoku won a glorious victory; their dead lay in thousands.
+BOT d1 15:31 PLACE   shrine, Anarvan
+BOT d1 15:31 SAY     Sichahao: In the old days... In the year 485 the faithless men of Pehukoku rose against us over land. At Field of the Seven Banners the armies of Waolokoku won a glorious victory; their dead lay in thousands.
+BOT d1 15:32 SAY     Sichahao: As for the gods... Magic is an abomination to us.
+BOT d1 15:32 SAY     Sichahao: There is a song we sing: They sing of Tsaibe, who led us to victory.
+BOT d1 15:33 STUCK   could not walk to Farrokh (3 m short, against a wall (plinth stone at 0.0 m, y -1.0..0.0, feet -0.2), inside a building)
+BOT d1 15:41 PLACE   shrine, Anarvan
+BOT d1 15:49 SAY     You eat flatbread
+BOT d1 15:49 DO      eats
+BOT d1 15:49 SAY     You drink river water
+BOT d1 15:49 DO      drinks
+BOT d1 15:50 DO      looks for Farrokh (pray)

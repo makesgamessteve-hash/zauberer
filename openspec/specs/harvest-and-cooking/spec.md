@@ -27,7 +27,7 @@ The mage SHALL carry up to 12 kg outside the bag, a stack per item with its micr
 - **THEN** only what fits is packed and the rest is told, the raw meat is spoilt and the cooked less so, and the saved pack weighs the same
 
 ### Requirement: Gathering
-On foot the mage SHALL gather within 3 m: butcher a carcass into its products (less what was eaten), fill four cups of water straight ahead (facing it, before the plants about), take a part of a plant (no trees felled by hand, more fruit where bees are), fill four cups at the water's edge of a kind by the water, or pick the mushrooms of the patch.
+On foot the mage SHALL gather within 3 m: butcher a carcass into its products (less what was eaten), fill four cups of water straight ahead (facing it, before the plants about), take a part of a plant (no trees felled by hand, more fruit where bees are), fill four cups at the water's edge of a kind by the water, or pick the mushrooms of the patch; at a settlement's well, cistern or qanat outlet the mage SHALL draw four cups of fresh water.
 
 #### Scenario: Gathering
 - **WHEN** the mage on foot gathers by a plant with something to give, by a dead hare, and at a pool with nothing else in reach
@@ -36,6 +36,10 @@ On foot the mage SHALL gather within 3 m: butcher a carcass into its products (l
 #### Scenario: Facing the water
 - **WHEN** the mage at the edge of a pool, with plants to give within reach, gathers facing the water
 - **THEN** four cups of pool water are filled, not a part of the plants about
+
+#### Scenario: Drawn water
+- **WHEN** the heir, foraging after Anarvan burnt, gathers at the village's qanat outlet
+- **THEN** four cups of fresh water are drawn
 
 ### Requirement: Cooking, eating and drinking
 A campfire SHALL be laid from the pack's firewood; over a fire within 3 m raw food SHALL cook, water boil and herbs steep in boiled water into tea; eating and drinking SHALL take the best of the pack: cooked before raw, remedies when sick, clean water before dirty, the sea last.
