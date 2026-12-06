@@ -407,6 +407,9 @@ class ScenarioTests(EngineTestCase):
     def test_story_bot(self):
         self.assert_ok(self.scenario("story_bot"))
 
+    def test_march(self):
+        self.assert_ok(self.scenario("march"))
+
     def test_menu(self):
         self.assert_ok(self.scenario("menu"))
 

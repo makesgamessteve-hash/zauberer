@@ -13,6 +13,7 @@ local finale = require("story.finale")
 local aftermath = require("story.aftermath")
 local duel = require("story.duel")
 local history = require("people.history")
+local march = require("story.march")
 
 local saga = {}
 
@@ -35,23 +36,39 @@ local function say(S, text)
   if #S.lines > 6 then table.remove(S.lines, 1) end
 end
 
--- Begins (or resumes) the story in a peopled world. P: places state.
+-- Begins (or resumes) the story in a peopled world. P: places state. The
+-- Ashen March is laid out (the same again for a loaded game, and for a
+-- save from before it), the Circle anchored in it; a fresh campaign begins
+-- with the burning of the hamlet in the first hub (the trail of ash).
 function saga.begin(S, P, now)
   local db, grid = P.db, P.grid
   local home = history.get(db, db.story.anarvan).pos
-  narrative.anchor(S.N, db, grid, home)
+  S.M = march.build(db.seed or P.seed or 0, home, march.terrain(grid))
+  march.install(S.M, db, grid)
+  campaign.reapply(S.C, db)
+  narrative.anchor(S.N, S.M)
   local azhdar = history.get(db, db.story.azhdar)
   local origin = azhdar.home and history.get(db, azhdar.home).pos or home
-  local fresh = S.C.targets == nil
-  campaign.plan(S.C, db, origin, S.N.sites, now)
+  campaign.plan(S.C, db, origin, S.N.sites, now, S.M)
   S.R = rivals.generate(db, narrative.data())
-  S.nexus = mana.ley(home).nexus -- (the citadel drifts round the nexus nearest the heirs' home)
-  if fresh then -- the first burning: the trail of ash begins
-    S.C.next = now
-    local ev = campaign.tick(S.C, db, S.N, now, 0, {})
-    if ev then say(S, ev.text) end
+  S.nexus = S.M.nexus -- (the citadel drifts round the nexus by the Storm's Edge)
+  local trail = march.place(S.M, "march:camp:trail")
+  if not S.N.done.trail and trail then -- the first burning: the trail of ash begins
+    local burnt = false
+    for _, id in ipairs(S.C.struck) do burnt = burnt or id == trail.id end
+    if not burnt then
+      for i, t in ipairs(S.C.targets) do -- (it is first in the plan; an old save's plan is made again)
+        if t.id == trail.id then table.remove(S.C.targets, i) break end
+      end
+      table.insert(S.C.targets, 1, { id = trail.id })
+      local next_was = S.C.next
+      S.C.next = now
+      local ev = campaign.tick(S.C, db, S.N, now, 0, {})
+      if ev then say(S, ev.text) end
+      if next_was and next_was > now then S.C.next = math.max(S.C.next, next_was) end
+    end
   end
-  if #S.C.struck > 0 then S.trail = history.get(db, S.C.struck[1]).pos end
+  if trail then S.trail = trail.pos elseif #S.C.struck > 0 then S.trail = history.get(db, S.C.struck[1]).pos end
   return S
 end
 

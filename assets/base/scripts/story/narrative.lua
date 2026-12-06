@@ -1,19 +1,17 @@
 -- SPDX-License-Identifier: MIT
 -- The narrative director (concept 1.7): the story after the prologue as a
 -- graph of beats (data/story.lua), anchored into the generated world.
--- Beats declare the sites they need; the director finds candidates in the
--- history database, picks one by the seed (the same seed and choices give
--- the same story) and reserves it. Rumours point to what comes next by
--- direction and distance, never by a marker. Heirs who join later meet the
--- others at a reunion in a settlement on the way. The backstory is already
--- in the history (people.chronicle weaves it in at world creation).
-local rng = require("people.rng")
+-- The Circle's remnants are found in the Ashen March (story.march), each
+-- in its own hub near Anarvan (the same seed gives the same story).
+-- Rumours point to what comes next by direction and distance, never by a
+-- marker. Heirs who join later meet the others at a reunion in a
+-- settlement on the way. The backstory is already in the history
+-- (people.chronicle weaves it in at world creation).
 local npcs = require("people.npcs")
 
 local narrative = {}
 
 narrative.VISIT = 60          -- metres from a site that count as being there
-narrative.PREFER = 60000      -- metres: a remnant is found about this far from home
 
 local data
 function narrative.data()
@@ -43,63 +41,16 @@ function narrative.snapshot(N)
     journal = N.journal, reunions = N.reunions }
 end
 
-local function cell_class(grid, st)
-  local c = grid.cells[st.cell]
-  return c and c.class, c and c.coast
-end
-
--- The candidates for a site requirement: { id, pos, name }.
-function narrative.candidates(db, grid, spec)
-  local out = {}
-  local function ok_class(cls)
-    if not spec.class then return true end
-    for _, k in ipairs(spec.class) do if k == cls then return true end end
-    return false
-  end
-  if spec.kind == "settlement" or spec.kind == "tower" then
-    for _, st in ipairs(db.settlement) do
-      local cls, coast = cell_class(grid, st)
-      local fits = not st.ruined and not st.story and ok_class(cls) and (not spec.coast or coast)
-      if spec.kind == "tower" then
-        fits = fits and (st.type == "mage_tower" or st.type == "temple" or st.type == "mining_town")
-      end
-      if fits then out[#out + 1] = { id = st.id, pos = st.pos, name = st.name } end
-    end
-    if #out == 0 and spec.class then return narrative.candidates(db, grid, { kind = spec.kind, coast = spec.coast }) end
-  elseif spec.kind == "grave" or spec.kind == "elder ruin" then
-    local want = spec.kind == "grave" and "tomb" or "elder ruin"
-    for _, site in ipairs(db.site) do
-      if site.kind == want then out[#out + 1] = { id = site.id, pos = site.pos, name = site.name } end
-    end
-  elseif spec.kind == "burnt" then
-    for _, st in ipairs(db.settlement) do
-      if st.destroyed and not st.story then out[#out + 1] = { id = st.id, pos = st.pos, name = st.name } end
-    end
-  end
-  return out
-end
-
--- Picks a site for a key from candidates: the one nearest the preferred
--- distance from home, ties broken by the seed; not one reserved already.
-function narrative.pick(N, db, key, cands, home, prefer)
-  local taken = {}
-  for _, s in pairs(N.sites) do taken[s.id] = true end
-  local best, bs
-  for _, c in ipairs(cands) do
-    if not taken[c.id] then
-      local score = math.abs(world.distance(home, c.pos) - (prefer or narrative.PREFER))
-        + rng.float(db.seed, key, c.id) * 1000
-      if not bs or score < bs then best, bs = c, score end
-    end
-  end
-  if best then N.sites[key] = { id = best.id, pos = best.pos, name = best.name } end
-  return best
-end
-
--- Anchors the Circle's remnants into the world (once).
-function narrative.anchor(N, db, grid, home)
+-- Anchors the Circle's remnants in the March (M: story.march, installed):
+-- each member at their hub's Circle site. A remnant not met yet that a save
+-- from before the March placed elsewhere is found in the March now.
+function narrative.anchor(N, M)
   for _, m in ipairs(narrative.data().circle) do
-    if not N.sites[m.id] then narrative.pick(N, db, m.id, narrative.candidates(db, grid, m.site), home) end
+    local pl = require("story.march").place(M, "march:" .. m.id .. ":circle")
+    if pl and not N.remnants[m.id] then
+      local hub = require("story.march").hub(M, m.id)
+      N.sites[m.id] = { id = pl.id, pos = world.move(pl.pos, 0, 0, 0, 0), name = pl.name, near = hub and hub.spec.name }
+    end
   end
   return N.sites
 end
@@ -204,18 +155,20 @@ function narrative.rumour(N, from)
   for _, m in ipairs(narrative.data().circle) do
     local site = N.sites[m.id]
     if site and not N.remnants[m.id] then
-      return "They say " .. m.role .. " lives near " .. site.name .. ", " .. npcs.directions(from, site.pos) .. "."
+      return "They say " .. m.role .. " lives near " .. (site.near or site.name) .. ", "
+        .. npcs.directions(from, site.pos) .. "."
     end
   end
   return nil
 end
 
 -- An heir who joins after the prologue meets the others at a reunion: the
--- nearest settlement still standing ahead of the heirs.
+-- nearest settlement still standing (a hub's safe place in the March).
 function narrative.reunion(N, db, heir, pos)
   local best, bd
   for _, st in ipairs(db.settlement) do
-    if not st.destroyed and not st.ruined and not st.story then
+    local ok = not st.story or (type(st.story) == "string" and st.story:match("^march:.*:safe$") ~= nil)
+    if not st.destroyed and not st.ruined and ok then
       local d = world.distance(pos, st.pos)
       if not bd or d < bd then best, bd = st, d end
     end

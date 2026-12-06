@@ -57,6 +57,25 @@ function setpieces.anarvan(plan, st, ctx)
   return plan
 end
 
+-- The Ashen March's safe places (data/march.lua templates: a refugee camp,
+-- a reed hollow, a crag tower, a harbour, a star-grave, a spire, a
+-- waystation): the settlement type lays the place out, the template sets
+-- its own buildings round the middle (each "type, metres east, metres
+-- north, plot") in the style of the people around.
+function setpieces.template(plan, st, ctx, tpl)
+  for k, a in ipairs(tpl.add or {}) do
+    local btype, x, z, size = a[1], a[2], a[3], a[4]
+    clear_spot(plan, x, z, size / 2 + 2)
+    add(plan, st, ctx, { type = btype, role = st.template .. k, x = x, z = z, yaw = math.atan(-x, -z),
+      household = { wealth = 0.4, trade = btype == "home" and "herbalist" or nil, people = 2 },
+      plot = { w = size, d = size } })
+  end
+  for i, b in ipairs(plan.buildings) do b.n = i; b.id = plan.id .. "/" .. i end
+  plan.setpiece = st.template
+  plan.radius = math.max(plan.radius or 20, 20)
+  return plan
+end
+
 -- Farrokh's sanctum under his loom: a cellar room at the foot of a stair
 -- from the hatch, the sanctum beyond it with his books and tools, and a
 -- workroom. Returns a dungeon (as places.dungeons) placed under the house;

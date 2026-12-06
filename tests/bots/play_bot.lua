@@ -815,11 +815,13 @@ local function saga_target()
     local site = N.sites[m.id]
     if site and not N.remnants[m.id] then return site.pos, site.name end
   end
-  local mage = A.R and A.R.list and A.R.list[1]
-  if mage and not A.met[mage.id] then
-    local st = history.get(P.db, mage.sanctum)
-    if st then return st.pos, "the rival " .. tostring(mage.name) end
+  local mage, md -- (a rival is no step of the story: only one within a short hop)
+  for _, m in ipairs(A.R and A.R.list or {}) do
+    local st = not A.met[m.id] and history.get(P.db, m.sanctum)
+    local d = st and dist(me(), st.pos)
+    if d and d <= 7000 and (not md or d < md) then mage, md = m, d end
   end
+  if mage then return history.get(P.db, mage.sanctum).pos, "the rival " .. tostring(mage.name) end
   if A.citadel and not A.duel then return A.citadel, "Azhdar's citadel" end
   return nil
 end

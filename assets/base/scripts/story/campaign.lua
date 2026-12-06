@@ -18,42 +18,80 @@ campaign.REACH = 1500000       -- metres from his origin within which he strikes
 function campaign.new(saved)
   saved = type(saved) == "table" and saved or {}
   return { targets = saved.targets, next = saved.next, struck = saved.struck or {}, refugees = saved.refugees or {},
-    blight = saved.blight or {}, taken = saved.taken or {} }
+    blight = saved.blight or {}, taken = saved.taken or {}, march = saved.march }
 end
 
 function campaign.snapshot(C)
   return { targets = C.targets, next = C.next, struck = C.struck, refugees = C.refugees, blight = C.blight,
-    taken = C.taken }
+    taken = C.taken, march = C.march }
 end
 
--- Plans the campaign: settlements by distance from Azhdar's origin (the
--- nearest first, Anarvan and story places spared), with the Circle's sites
--- among them (every third strike goes for a Weave).
-function campaign.plan(C, db, origin, circle_sites, now)
-  if C.targets then return C.targets end
+-- Plans the campaign. In the Ashen March (M: story.march) he strikes the
+-- March's hamlets hub by hub, the trail of ash first, and every third strike
+-- goes for a Circle member's Weave in the order of their hubs; then the
+-- settlements beyond, by distance from his origin (the nearest first,
+-- Anarvan and story places spared). Without a March, those alone, with the
+-- Circle's sites among them. A campaign planned before the March (an old
+-- save) is planned again round it, keeping what was struck and taken.
+function campaign.plan(C, db, origin, circle_sites, now, M)
+  if C.targets and (C.march or not M) then return C.targets end
+  local struck, taken = {}, {}
+  for _, id in ipairs(C.struck) do struck[id] = true end
+  for _, w in ipairs(C.taken) do taken[w] = true end
   local list = {}
-  for _, st in ipairs(db.settlement) do
-    if not st.story and not st.ruined and st.type ~= "city" then
-      local d = world.distance(origin, st.pos)
-      if d < campaign.REACH then list[#list + 1] = { id = st.id, d = d } end
+  if M then
+    for _, pl in ipairs(M.places) do
+      if (pl.role == "trail" or pl.role == "hamlet") and pl.id and not struck[pl.id] then
+        list[#list + 1] = { id = pl.id, march = true }
+      end
     end
   end
-  table.sort(list, function(a, b) return a.d < b.d or (a.d == b.d and a.id < b.id) end)
+  local beyond = {}
+  for _, st in ipairs(db.settlement) do
+    if not st.story and not st.ruined and st.type ~= "city" and not struck[st.id] then
+      local d = world.distance(origin, st.pos)
+      if d < campaign.REACH then beyond[#beyond + 1] = { id = st.id, d = d } end
+    end
+  end
+  table.sort(beyond, function(a, b) return a.d < b.d or (a.d == b.d and a.id < b.id) end)
+  for _, t in ipairs(beyond) do list[#list + 1] = t end
   local keys = {}
-  for k in pairs(circle_sites or {}) do keys[#keys + 1] = k end
-  table.sort(keys)
+  if M then
+    for _, h in ipairs(M.hubs) do
+      if h.spec.circle and circle_sites and circle_sites[h.spec.circle] then keys[#keys + 1] = h.spec.circle end
+    end
+  else
+    for k in pairs(circle_sites or {}) do keys[#keys + 1] = k end
+    table.sort(keys)
+  end
+  local weave_of = {}
+  for _, m in ipairs(require("story.narrative").data().circle) do weave_of[m.id] = m.weave end
+  local left = {}
+  for _, k in ipairs(keys) do
+    if not taken[weave_of[k]] then left[#left + 1] = k end
+  end
   local targets, k = {}, 1
   for i, t in ipairs(list) do
-    if i % 3 == 0 and keys[k] then
-      targets[#targets + 1] = { circle = keys[k] }
+    if i % 3 == 0 and left[k] then
+      targets[#targets + 1] = { circle = left[k] }
       k = k + 1
     end
     targets[#targets + 1] = { id = t.id }
     if #targets >= 40 then break end
   end
-  while keys[k] do targets[#targets + 1] = { circle = keys[k] }; k = k + 1 end
-  C.targets, C.next = targets, now + campaign.INTERVAL
+  while left[k] do targets[#targets + 1] = { circle = left[k] }; k = k + 1 end
+  C.targets, C.march = targets, M ~= nil or nil
+  C.next = C.next or now + campaign.INTERVAL
   return targets
+end
+
+-- Puts back what the campaign did to the world (a world peopled again
+-- from its seed when a game is loaded): the places it burnt.
+function campaign.reapply(C, db)
+  for _, id in ipairs(C.struck) do
+    local st = history.get(db, id)
+    if st then st.destroyed, st.ruined, st.fall_cause, st.population = true, true, "the Ashen", 0 end
+  end
 end
 
 -- Strikes when due. progress: beats done (the further, the sooner).

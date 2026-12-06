@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: MIT
 -- Act III, "The Reweaving" (concept 1.6): Azhdar's citadel drifts on a ley
--- storm round the strongest nexus; divination (with three Weaves held, or
+-- storm round the nexus by the Storm's Edge (story.march); divination (with three Weaves held, or
 -- deep ritual mastery) reveals where it is now. To reach it the heirs need
 -- a ritual to calm the storm (ritual mastery), an artifact against his ash
 -- (an ash ward) and a summoned ally. The duel: Azhdar, warded against fire
@@ -12,7 +12,7 @@ local narrative = require("story.narrative")
 
 local finale = {}
 
-finale.DRIFT = 20000       -- metres from the nexus the citadel circles at
+finale.DRIFT = 3000        -- metres from the nexus the citadel circles at (by the Storm's Edge)
 finale.PERIOD = 6 * 86400  -- seconds for one round
 finale.RITUAL = 3          -- ritual mastery (tier) to calm the storm
 finale.AZHDAR = { name = "Azhdar, the Ash Weaver", hp = 600, weak = { "water", "light" }, strong = { "fire", "decay" },

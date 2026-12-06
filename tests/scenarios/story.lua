@@ -11,6 +11,7 @@ local campaign = require("story.campaign")
 local rivals = require("story.rivals")
 local saga = require("story.saga")
 local history = require("people.history")
+local march = require("story.march")
 local game = demo.game
 local P = game.world_places.places
 for _ = 1, 600 do
@@ -19,12 +20,13 @@ for _ = 1, 600 do
 end
 local db, grid = P.db, P.grid
 local home = history.get(db, db.story.anarvan).pos
+local M = march.install(march.build(db.seed, home, march.terrain(grid)), db, grid)
 
 -- spec: narrative-director: Beats anchored in the world
 do
   local A, B = narrative.new(), narrative.new()
-  narrative.anchor(A, db, grid, home)
-  narrative.anchor(B, db, grid, home)
+  narrative.anchor(A, M)
+  narrative.anchor(B, M)
   local ids = {}
   for _, m in ipairs(narrative.data().circle) do
     local s = A.sites[m.id]
@@ -34,9 +36,12 @@ do
     ids[s.id] = true
   end
   local tower = history.get(db, A.sites.hermit.id)
-  expect(tower and tower.type, "the hermit in a tower or a hill place")
-  expect(#narrative.candidates(db, grid, { kind = "grave" }) > 0)
-  expect(#narrative.candidates(db, grid, { kind = "elder ruin" }) > 0)
+  expect(tower and tower.type == "mage_tower", "the hermit in a tower")
+  expect_eq(history.get(db, A.sites.astronomer.id).kind, "tomb", "the astronomer in a grave")
+  expect_eq(history.get(db, A.sites.silent.id).kind, "elder ruin", "the silent one in an elder ruin")
+  for _, m in ipairs(narrative.data().circle) do
+    expect(world.distance(A.sites[m.id].pos, march.hub(M, m.id).centre) <= 3600, "in its hub: " .. m.id)
+  end
   expect_eq(#narrative.open(A), 1, "the story opens with the trail of ash")
   expect_eq(narrative.open(A)[1].id, "trail")
 end
@@ -44,7 +49,7 @@ end
 -- spec: narrative-director: Rumours and reunions
 do
   local N = narrative.new()
-  narrative.anchor(N, db, grid, home)
+  narrative.anchor(N, M)
   local r = narrative.rumour(N, home)
   expect(r and r:find("They say", 1, true) and r:find("to the", 1, true), tostring(r))
   for _, m in ipairs(narrative.data().circle) do N.remnants[m.id] = true end
@@ -53,7 +58,7 @@ do
   expect(st and not st.destroyed and N.reunions["3"].name == st.name, "a reunion at a place still standing")
   -- spec: story-act-2: The Circle's remnants
   local A = narrative.new()
-  narrative.anchor(A, db, grid, home)
+  narrative.anchor(A, M)
   local said = narrative.meet_remnant(A, "hermit", { learn = function(d) A.learnt = d end })
   expect(A.learnt == "summoning" and #said >= 2 and A.weaves.deep == "heirs")
   expect_eq(#narrative.meet_remnant(A, "hermit", {}), 0)
@@ -67,11 +72,13 @@ end
 -- spec: enemy-campaign: Azhdar's campaign
 do
   local N = narrative.new()
-  narrative.anchor(N, db, grid, home)
+  narrative.anchor(N, M)
   local C = campaign.new()
   local origin = history.get(db, history.get(db, db.story.azhdar).home).pos
-  campaign.plan(C, db, origin, N.sites, 0)
+  campaign.plan(C, db, origin, N.sites, 0, M)
   expect(#C.targets > 10, "targets planned")
+  expect_eq(C.targets[1].id, march.place(M, "march:camp:trail").id, "the trail of ash first")
+  expect_eq(C.targets[3].circle, "herbalist", "then a Weave, in the order of the hubs")
   local weaves = 0
   for _, t in ipairs(C.targets) do if t.circle then weaves = weaves + 1 end end
   expect_eq(weaves, 5, "every Circle site is a target")

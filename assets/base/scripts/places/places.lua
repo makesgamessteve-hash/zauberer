@@ -111,6 +111,7 @@ function places.plan(P, st)
   local ctx = places.context(P, st)
   plan = layout.plan(st, ctx)
   if st.story == "anarvan" then setpieces.anarvan(plan, st, ctx) end
+  if st.template then setpieces.template(plan, st, ctx, require("story.march").data().templates[st.template]) end
   plan.settlement = st
   plan.family = ctx.family
   for _, b in ipairs(plan.buildings) do

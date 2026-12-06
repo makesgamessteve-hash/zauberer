@@ -40,12 +40,13 @@ function underground.dungeon_sites(db)
   if db.dungeon_sites then return db.dungeon_sites end
   local out = {}
   for _, site in ipairs(db.site) do
-    if site.kind == "tomb" then out[#out + 1] = { at = site.id, pos = site.pos, kind = "tomb" }
-    elseif site.kind == "elder ruin" then out[#out + 1] = { at = site.id, pos = site.pos, kind = "elder_vault" } end
+    local kind = not site.story and site.kind -- (the story's own come after: underground.add_story_dungeons)
+    if kind == "tomb" then out[#out + 1] = { at = site.id, pos = site.pos, kind = "tomb" }
+    elseif kind == "elder ruin" then out[#out + 1] = { at = site.id, pos = site.pos, kind = "elder_vault" } end
   end
   for _, st in ipairs(db.settlement) do
     local k = ({ mining_town = "mine", mage_tower = "sanctum", temple = "crypt", city = "catacomb" })[st.type]
-    if k then out[#out + 1] = { at = st.id, pos = world.move(st.pos, 1, 80, 0, 0), kind = k } end
+    if k and not st.story then out[#out + 1] = { at = st.id, pos = world.move(st.pos, 1, 80, 0, 0), kind = k } end
   end
   for i, r in ipairs(db.roads or {}) do -- bandits in the hills by some roads
     if i % 9 == 0 then
@@ -59,7 +60,34 @@ function underground.dungeon_sites(db)
     d.id = "dungeon:" .. i
   end
   db.dungeon_sites = out
+  underground.add_story_dungeons(db)
   return out
+end
+
+-- The story's own dungeons (the Ashen March's: sites with a dungeon kind),
+-- after the world's, with ids of their own so no other changes meaning.
+function underground.add_story_dungeons(db)
+  local out = db.dungeon_sites
+  local have = {}
+  for _, d in ipairs(out) do have[d.id] = true end
+  local function add(rec, kind, pos)
+    local id = "dungeon:" .. rec.story
+    if have[id] then return end
+    pos = world.move(pos, 0, 0, 0, 0)
+    pos.alt = world.height(pos)
+    out[#out + 1] = { at = rec.id, pos = pos, kind = kind, id = id,
+      seed = rng.hash(db.seed or 0, "dungeon", rec.story) }
+    have[id] = true
+  end
+  for _, site in ipairs(db.site) do
+    local kind = site.dungeon or ({ tomb = "tomb", ["elder ruin"] = "elder_vault" })[site.kind]
+    if kind and type(site.story) == "string" then add(site, kind, site.pos) end
+  end
+  for _, st in ipairs(db.settlement) do
+    if st.type == "mage_tower" and type(st.story) == "string" and st.story ~= "anarvan" then
+      add(st, "sanctum", world.move(st.pos, 1, 80, 0, 0))
+    end
+  end
 end
 
 function underground.new()
