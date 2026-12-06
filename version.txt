@@ -1,1 +1,1 @@
-Zauberer web build (single-threaded) of 3610ab6, 1.0.0-rc.1: the Remastered 1996 visual style.
+Zauberer web build (single-threaded) of c41626f, 1.0.0-rc.1: the story in the Ashen March.

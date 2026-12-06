@@ -111,6 +111,7 @@ function places.plan(P, st)
   local ctx = places.context(P, st)
   plan = layout.plan(st, ctx)
   if st.story == "anarvan" then setpieces.anarvan(plan, st, ctx) end
+  if st.template then setpieces.template(plan, st, ctx, require("story.march").data().templates[st.template]) end
   plan.settlement = st
   plan.family = ctx.family
   for _, b in ipairs(plan.buildings) do
@@ -321,6 +322,24 @@ function places.blocked(P, a, b, alt)
     return false
   end)
   return found
+end
+
+-- Whether pos is at a settlement's drawn water: within reach of a well, or
+-- at (or within 3 m of) a qanat outlet or a cistern.
+function places.water_source(P, pos)
+  return each_building(P, function(b)
+    if (b.stage or 1) < 2 then return false end
+    local x, _, z = places.to_building(P, b, pos)
+    if math.abs(x) > b.w / 2 + 3 or math.abs(z) > b.d / 2 + 3 then return false end
+    if b.type == "qanat_outlet" or b.type == "cistern" then return true end
+    for _, p in ipairs(b.pieces or {}) do
+      if p.kind == "well" and not p.gone and math.abs(x - p.x) <= p.w / 2 + places.REACH
+        and math.abs(z - p.z) <= p.d / 2 + places.REACH then
+        return true
+      end
+    end
+    return false
+  end) ~= nil
 end
 
 -- The door or container nearest in front of someone at pos facing heading

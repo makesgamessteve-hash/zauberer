@@ -16,7 +16,9 @@ walker.JUMP = 4.2          -- m/s up
 walker.EYE = 1.7           -- metres above the feet
 walker.WADE = 0.9          -- metres of water a mage can wade
 walker.STEP = 0.6          -- metres of ground the feet follow down without falling
-walker.REACH = 3.0         -- metres to the carpet to step on or off
+walker.REACH = 3.0         -- metres to the carpet to step on or off (along the ground)
+walker.REACH_UP = 3.5      -- metres the carpet may hover above the feet and be stepped onto
+walker.REACH_DOWN = 1.5    -- metres it may be below them
 walker.CARPET_SLOW = 3.0   -- m/s: a carpet slower than this can be left
 walker.CARPET_LOW = 4.0    -- metres above the floor
 
@@ -64,10 +66,12 @@ function walker.step_off(c, env)
   return walker.new(side, c.heading, env)
 end
 
--- Whether the carpet is near enough to step onto.
+-- Whether the carpet is near enough to step onto: within reach along the
+-- ground, hovering no higher above the feet than it waits when unmanned
+-- (its 2.5 m clearance, and a metre to spare) and not far below them.
 function walker.near_carpet(w, c)
-  local flat = world.distance(w.pos, c.pos)
-  return math.sqrt(flat * flat + (c.pos.alt - w.pos.alt) ^ 2) <= walker.REACH
+  local up = c.pos.alt - w.pos.alt
+  return world.distance(w.pos, c.pos) <= walker.REACH and up <= walker.REACH_UP and up >= -walker.REACH_DOWN
 end
 
 -- inp: turn and throttle (-1 .. 1), run and jump (booleans), look (mouse or

@@ -27,7 +27,7 @@ function rivals.generate(db, story)
   local out = {}
   local s = rng.new(db.seed, "rivals")
   for _, st in ipairs(db.settlement) do
-    if st.type == "mage_tower" and not st.ruined then
+    if st.type == "mage_tower" and not st.ruined and not st.story then
       local lang = peopling.speech(db, st.culture)
       local p = s:pick(rivals.PERSONALITIES)
       out[#out + 1] = { id = "mage:" .. st.id, name = language.name(lang, "person", "mage" .. st.id), personality = p,
@@ -37,7 +37,7 @@ function rivals.generate(db, story)
     end
   end
   for _, site in ipairs(db.site) do -- free mages hold the elder ruins at the nexuses
-    if site.kind == "elder ruin" then
+    if site.kind == "elder ruin" and not site.story then
       local cu = db.cell_culture[site.cell] or db.culture[1].id
       local lang = peopling.speech(db, cu)
       out[#out + 1] = { id = "mage:" .. site.id, name = language.name(lang, "person", "mage" .. site.id),
@@ -48,7 +48,7 @@ function rivals.generate(db, story)
     end
   end
   for i, l in ipairs(story and story.lieutenants or {}) do -- Azhdar's lieutenants
-    local home = db.settlement[(i * 37) % #db.settlement + 1]
+    local home = db.settlement[(i * 37) % (db.march_base or #db.settlement) + 1] -- (the world's own places)
     out[#out + 1] = { id = "lieutenant:" .. l.id, name = l.name, personality = l.personality, colours = l.colours,
       discipline = "spellcasting", sanctum = home.id, domain = { [home.cell] = true }, servants = 8,
       familiar = "ash hound",

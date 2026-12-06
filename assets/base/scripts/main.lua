@@ -1096,8 +1096,14 @@ local function flight_tick(dt)
     return table.concat(parts, ", ")
   end
   if w and input.state("gather").pressed then
-    local got, why = harvest.gather(game.pack, { plants = game.plants, smalllife = game.smalllife,
-      method = function(id) return codex.method(game.codex, id) end }, w.pos, now, w.heading)
+    local wp = game.world_places and game.world_places.places
+    local got, why
+    if wp and wp.ready and require("places.places").water_source(wp, w.pos) then
+      got = harvest.draw(game.pack) -- (a well, a cistern, a qanat outlet)
+    else
+      got, why = harvest.gather(game.pack, { plants = game.plants, smalllife = game.smalllife,
+        method = function(id) return codex.method(game.codex, id) end }, w.pos, now, w.heading)
+    end
     pack.say(game.pack, got and ("Gathered " .. said(got.items)) or why)
     game.gathered_now = got ~= nil or game.gathered_now
     if got then codex.sampled(game.codex, got.sources) end
@@ -1295,9 +1301,11 @@ local function flight_tick(dt)
       end
       game.slept = nil
       -- The carpet that chose the heir is the rug in their arms: unrolled
-      -- beside them once they are up in the open air.
+      -- beside them once they are up in the open air (out of the cellar and
+      -- out of the house, where it could hover out of reach under a ceiling).
       if prologue.can_fly(game.story) and not game.story.unrolled and w and w.grounded
-        and w.pos.alt > world.ground_height(w.pos) - 0.5 then -- (up out of the cellar, off its stair)
+        and w.pos.alt > world.ground_height(w.pos) - 0.5 -- (up out of the cellar, off its stair)
+        and require("places.places").at(P, w.pos) == nil then
         local spot = world.move(w.pos, w.heading, 1.5, 0)
         spot.alt = w.pos.alt + carpet.CLEARANCE
         game.carpet.pos, game.carpet.speed, game.carpet.heading = spot, 0, w.heading
