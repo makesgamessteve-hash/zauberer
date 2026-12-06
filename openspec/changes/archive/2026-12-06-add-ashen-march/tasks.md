@@ -20,5 +20,5 @@
 - [x] 3.1 `tests/lua/test_march.lua` over twenty homes (the two-minute rule, determinism)
 - [x] 3.2 `tests/scenarios/march.lua`; `tests/scenarios/story.lua` updated
 - [x] 3.3 German strings
-- [ ] 3.4 Fast gate; milestone gates (coverage, ASan, web, Playwright); gh-pages
+- [x] 3.4 Fast gate; milestone gates (coverage, ASan, web, Playwright); gh-pages
 - [x] 3.5 Revenge bot rerun: no flight over 7 km after the prologue; playtest log (docs/playtests/2026-12-06-march-runs.md)

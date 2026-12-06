@@ -504,3 +504,7 @@ Built as planned, with these differences:
 - **Each hub also has a hamlet.** It is what Azhdar burns, so the campaign strikes inside the March. The first hub's hamlet is the trail of ash.
 - **Story places are no rival mage's sanctum.** The bot visits a rival only within 7 km, since rivals are not on the story's path.
 - **Set pieces** are a settlement type plus a few template buildings (data/march.lua). Bespoke layouts can come with their chapters (M5, M6).
+
+Gates: coverage C 97.41%, Lua gate passed; ASan 63/63; web builds; web-node 60/60 (one word-wrap check in `kit_variants` failed once under load and passed on rerun); Playwright 18/18. Bot runs: [2026-12-06-march-runs.md](../../playtests/2026-12-06-march-runs.md).
+
+Local coverage note: hit counts kept across many local runs pass gcovr's suspicious-hits threshold (2^32), and gcovr then counts those lines as uncovered. CI starts fresh and is not affected; locally use `--gcov-suspicious-hits-threshold 0`.
