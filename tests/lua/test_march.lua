@@ -1,8 +1,10 @@
 -- SPDX-License-Identifier: MIT
 -- The Ashen March (story.march) on the land itself: from twenty homes on
 -- land round the planet, hub follows hub 5-7 km apart, every place lies on
--- land within 3.5 km of its hub's centre, the route's goals follow one
--- another at most 7 km apart and most at most 4 km (the two-minute rule),
+-- land within 3.5 km of its hub's centre, the trail of ash lies within
+-- 3.5 km of Anarvan (out of the valley it is at most 7 km), the route's
+-- goals follow one another at most 7 km apart and most at most 4 km, and
+-- so do the key goals (the two-minute rule),
 -- and the citadel's circle stays within reach of the Storm's Edge.
 local march = require("story.march")
 
@@ -34,6 +36,7 @@ for n, home in ipairs(homes) do
       end
       prev = h.centre
     end
+    test.expect(world.distance(home, M.goals[1].pos) <= 3500, "the trail of ash in sight of Anarvan")
     local from, short = home, 0
     for _, g in ipairs(M.goals) do
       local d = world.distance(from, g.pos)
@@ -42,6 +45,12 @@ for n, home in ipairs(homes) do
       from = g.pos
     end
     test.expect(short * 2 > #M.goals, "most goals at most 4 km on: " .. short .. " of " .. #M.goals)
+    test.expect_eq(#M.keys, #D.hubs, "a key goal in every hub")
+    from = home
+    for _, g in ipairs(M.keys) do -- (the trail, the Circle's sites, the Storm's Edge: what the story asks today)
+      test.expect(world.distance(from, g.pos) <= 7000, g.tag .. " no more than 7 km from the key goal before")
+      from = g.pos
+    end
     local edge = march.hub(M, "edge")
     test.expect(M.nexus ~= nil and M.drift == D.nexus.drift, "the citadel's nexus")
     local safe = edge.places[1].pos

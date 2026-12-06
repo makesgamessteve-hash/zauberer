@@ -106,11 +106,11 @@ end
 -- The centre of the next hub: from the hub before (prev) on a ring of
 -- bearings and distances; last: the last goal reached so far; earlier:
 -- the centres before. relax: 0 (strict) .. 3 (anything on land).
-local function next_centre(T, seed, hub, prev, last, earlier, relax)
+local function next_centre(T, seed, hub, prev, last, earlier, relax, key)
   local D = march.data()
   local best, bs
   local bearings = relax >= 1 and 32 or D.spacing.bearings
-  local dists = D.spacing.distances
+  local dists = hub.distances or D.spacing.distances
   if relax >= 2 then dists = { 4000, 5000, 6000, 7000, 8000 } end
   local s = rng.new(seed, "march", hub.id, relax)
   local turn = s:float()
@@ -120,6 +120,7 @@ local function next_centre(T, seed, hub, prev, last, earlier, relax)
       local jitter = s:float()
       local c = world.move(prev, a, d, 0, 0)
       local ok = dry(T, c) and world.distance(c, last) - D.ring.entry <= D.limits.leg
+        and (relax >= 2 or world.distance(c, key) <= D.limits.leg + D.limits.key_reach)
       local spread = math.huge
       for _, e in ipairs(earlier) do spread = math.min(spread, world.distance(c, e)) end
       if relax < 3 and spread < (relax >= 2 and 3000 or D.spacing.apart) then ok = false end
@@ -138,8 +139,9 @@ local function next_centre(T, seed, hub, prev, last, earlier, relax)
 end
 
 -- A place for a role round a hub centre. from: the goal before (or nil for
--- places off the route); hop: how far from it at most; placed: places so far.
-local function place_for(T, seed, hub, centre, role, from, hop, placed, prefer)
+-- places off the route); hop: how far from it at most; placed: places so far;
+-- key: the key goal before (a hub's own key goal is at most 7 km from it).
+local function place_for(T, seed, hub, centre, role, from, hop, placed, prefer, key)
   local D = march.data()
   local R = D.roles[role] or {}
   local want = R.radius or 2000
@@ -147,12 +149,14 @@ local function place_for(T, seed, hub, centre, role, from, hop, placed, prefer)
     local best, bs
     local s = rng.new(seed, "march", hub.id, role, #placed, relax)
     local turn = s:float()
-    for i = 0, D.ring.bearings - 1 do
-      for _, r in ipairs(D.ring.radii) do
-        local a = (i + turn) / D.ring.bearings * 2 * math.pi
+    local grid = role == "trail" and D.first or D.ring -- (the trail of ash: a finer search)
+    for i = 0, grid.bearings - 1 do
+      for _, r in ipairs(grid.radii) do
+        local a = (i + turn) / grid.bearings * 2 * math.pi
         local jitter = s:float()
         local p = world.move(centre, a, r, 0, 0)
         local ok = not (from and world.distance(from, p) > (relax >= 1 and D.limits.leg or hop))
+          and not (key and relax < 3 and world.distance(key, p) > D.limits.leg)
         for _, q in ipairs(placed) do
           if ok and world.distance(p, q.pos) < (relax >= 3 and 150 or D.limits.gap) then ok = false end
         end
@@ -205,11 +209,12 @@ function march.build(seed, home, T)
   local D = march.data()
   T = T or march.terrain()
   local M = { seed = seed, home = world.move(home, 0, 0, 0, 0), hubs = {}, goals = {}, places = {} }
-  local prev, last, earlier = home, home, { home }
+  local prev, last, earlier, key = home, home, { home }, home
+  M.keys = {}
   for _, spec in ipairs(D.hubs) do
     local centre, relax
     for r = 0, 3 do
-      centre = next_centre(T, seed, spec, prev, last, earlier, r)
+      centre = next_centre(T, seed, spec, prev, last, earlier, r, key)
       if centre then relax = r break end
     end
     centre = centre or world.move(prev, rng.float(seed, "march", spec.id) * 2 * math.pi, 6000, 0, 0)
@@ -218,12 +223,15 @@ function march.build(seed, home, T)
     local from = last
     for k, role in ipairs(spec.route) do
       local prefer = role == "circle" and D.circle[spec.circle].prefer or nil
+      local k_at = role == spec.key and key or nil
       local p, how
-      if k == 1 then -- entered from the side of the hub before
+      if k == 1 and #M.goals == 0 then -- the first goal of all, in sight of Anarvan
+        p, how = place_for(T, seed, spec, centre, role, from, D.limits.first, placed, prefer, k_at)
+      elseif k == 1 then -- entered from the side of the hub before
         p, how = place_for(T, seed, spec, world.move(centre, march.bearing(centre, from), D.ring.entry, 0, 0), role,
-          from, D.limits.leg, placed, prefer)
+          from, D.limits.leg, placed, prefer, k_at)
       else
-        p, how = place_for(T, seed, spec, centre, role, from, D.limits.hop, placed, prefer)
+        p, how = place_for(T, seed, spec, centre, role, from, D.limits.hop, placed, prefer, k_at)
       end
       p.alt = math.max(T.height(p), 0)
       local pl = { role = role, hub = spec.id, pos = p, goal = true, relax = how,
@@ -231,6 +239,10 @@ function march.build(seed, home, T)
       placed[#placed + 1] = pl
       hub.places[#hub.places + 1] = pl
       M.goals[#M.goals + 1] = pl
+      if role == spec.key then
+        pl.key, key = true, p
+        M.keys[#M.keys + 1] = pl
+      end
       from = p
     end
     for k, role in ipairs(spec.extra or {}) do

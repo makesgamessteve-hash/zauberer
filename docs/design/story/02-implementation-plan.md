@@ -488,3 +488,19 @@ with Azhdar.
 | Old saves | A load-time March builder; old-save fixtures in tests |
 | Balance takes long | M9 is its own milestone; the bot gives numbers before anyone plays by hand |
 | Web performance with more creatures | The creature budget stays (24 drawn); the perf gate on web-node |
+
+---
+
+## Progress
+
+### M1 `add-ashen-march` (2026-12-06)
+
+Built as planned, with these differences:
+
+- **The citadel's nexus** lies within 3 km of the Storm's Edge's safe place, not within 8 km of the last hub. With a 3 km drift, 8 km could put the citadel 11 km from the hub and break the two-minute rule. The nexus is the ley network's own nexus when it is that near, otherwise the point nearest a ley line.
+- **The twenty-world test** builds the March from twenty homes on land round the planet in one process (`tests/lua/test_march.lua`, about 7 s). Twenty full world generations would take far longer. The scenario `tests/scenarios/march.lua` covers the March in a peopled world.
+- **The trail of ash lies within 3.5 km of Anarvan**, and the first hub 5–5.5 km out. The prologue ends 3 km out of the valley, in whatever direction the player flew, so the trail is at most about 7 km from there. The first bot run showed a 7.5 km leg before this rule.
+- **Key goals form a chain of their own.** Until chapters give the safe places, dungeons and lore stones content (M5), the story asks only for the trail, the Circle's sites and then the Storm's Edge. Each of these is at most 7 km from the one before, as well as every route goal from the goal before. The second bot run showed a 7.7 km leg between two Circle sites before this rule.
+- **Each hub also has a hamlet.** It is what Azhdar burns, so the campaign strikes inside the March. The first hub's hamlet is the trail of ash.
+- **Story places are no rival mage's sanctum.** The bot visits a rival only within 7 km, since rivals are not on the story's path.
+- **Set pieces** are a settlement type plus a few template buildings (data/march.lua). Bespoke layouts can come with their chapters (M5, M6).

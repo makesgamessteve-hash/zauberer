@@ -167,8 +167,10 @@ function npcs.directions(from, to)
   local d = world.distance(from, to)
   local how
   if d < 1500 then how = "a short walk"
-  elseif d < 30000 then how = string.format("%d hours' walk", math.max(1, math.floor(d / 5000 + 0.5)))
-  else how = string.format("%d days' ride", math.max(1, math.floor(d / 40000 + 0.5))) end
+  elseif d < 7500 then how = "an hour's walk"
+  elseif d < 30000 then how = string.format("%d hours' walk", math.floor(d / 5000 + 0.5))
+  elseif d < 60000 then how = "a day's ride"
+  else how = string.format("%d days' ride", math.floor(d / 40000 + 0.5)) end
   return how .. " to the " .. dir, dir, d
 end
 

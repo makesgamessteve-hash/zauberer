@@ -17,8 +17,8 @@ The story redesign ([docs/design/story/01-story-redesign.md](../../../docs/desig
 - **Into the world.** The places are added to the world's history as settlements and sites tagged `march:<hub>:<role>`. The places pipeline makes them as the heirs approach, as it does Anarvan.
   - Safe places are laid out from set-piece templates (data/march.lua) over the existing building kit.
   - Dungeon sites, the astronomer's grave, the silent one's ruin and the hermit's tower get dungeons with ids of their own. No existing dungeon's id changes meaning.
-- **Narrative.** The Circle's remnants are anchored at their hubs, and rumours name the hub. `narrative.PREFER` and the planet-wide candidate search are gone. Reunions may be at a hub's safe place.
-- **The trail of ash** is the burning of the first hub's hamlet, a short hop from Anarvan.
+- **Narrative.** The Circle's remnants are anchored at their hubs, and rumours name the hub. Distances read "an hour's walk" and "a day's ride", not "1 hours' walk". `narrative.PREFER` and the planet-wide candidate search are gone. Reunions may be at a hub's safe place.
+- **The trail of ash** is the burning of the first hub's hamlet, within 3.5 km of Anarvan (the first hub lies 5–5.5 km out), so it is at most 7 km from wherever the prologue ends, 3 km out of the valley.
 - **Campaign.** Azhdar strikes the March's hamlets hub by hub, then the world beyond. Every third strike goes for a Circle member's Weave, in hub order. A campaign planned before the March is planned again round it. What the campaign burnt is put back on a loaded world.
 - **Finale.** The citadel circles 3 km round the nexus by the Storm's Edge (`finale.DRIFT` 20 km → 3 km).
 - **Old saves.** A save past the prologue without a March gets one at load. Beats done stay done. A remnant already met stays where it was met. Weaves already taken are not gone for again.

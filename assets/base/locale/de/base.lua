@@ -292,6 +292,7 @@ return {
   ["%d days' ride to the %s"] = { one = "%d Tagesritt nach %s", other = "%d Tagesritte nach %s" },
   ["%d hours' walk to the %s"] = { one = "%d Stunde Fußweg nach %s", other = "%d Stunden Fußweg nach %s" },
   ["a short walk to the %s"] = "ein kurzer Weg nach %s",
+  ["an hour's walk to the %s"] = "eine Stunde Fußweg nach %s", ["a day's ride to the %s"] = "ein Tagesritt nach %s",
   ["north"] = "Norden", ["north-east"] = "Nordosten", ["east"] = "Osten", ["south-east"] = "Südosten",
   ["south"] = "Süden", ["south-west"] = "Südwesten", ["west"] = "Westen", ["north-west"] = "Nordwesten",
   ["the tomb of %s"] = "das Grab von %s",

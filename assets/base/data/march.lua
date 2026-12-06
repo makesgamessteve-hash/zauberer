@@ -3,32 +3,41 @@
 -- story after the prologue is played. A chain of hubs, each 5-7 km from the
 -- last; round each hub's centre its places, 0.6-3.5 km out. The route of a
 -- hub is the order its places are story goals in; the first is entered
--- from the side of the hub before. story.march lays them into the world.
+-- from the side of the hub before. Each hub's key goal (the trail of ash,
+-- a Circle member's site, the Storm's Edge) is what the story asks for
+-- today: key goals, too, follow one another at most 7 km apart.
+-- story.march lays them into the world.
 return {
   spacing = { distances = { 5000, 6000, 7000 }, bearings = 16, apart = 4500 },
   ring = { min = 600, max = 3500, entry = 900, radii = { 900, 1700, 2500, 3300 }, bearings = 16 },
-  limits = { leg = 7000, hop = 4000, gap = 450 },
+  first = { radii = { 1700, 2100, 2500, 2900, 3300 }, bearings = 32 }, -- (the trail of ash: between Anarvan and the camp)
+  -- leg: goal to goal at most; hop: within a hub; gap: between places; first: Anarvan to the trail of ash;
+  -- key_reach: how much further than a leg a hub's centre may lie from the key goal before
+  limits = { leg = 7000, hop = 4000, gap = 450, first = 3500, key_reach = 2500 },
   steep = 0.35,          -- rise over run at a place's centre at most
   nexus = { within = 4000, drift = 3000 },
   hubs = {
     { id = "camp", name = "the Refugee Camp", template = "refugee_camp", prefer = { "open" },
+      distances = { 5000, 5500 }, key = "trail",
       route = { "trail", "safe", "dungeon", "lore" }, extra = { "outpost" }, dungeon = "hideout" },
-    { id = "herbalist", circle = "herbalist", name = "the Reed Hollow", template = "reed_hollow",
+    { id = "herbalist", circle = "herbalist", key = "circle", name = "the Reed Hollow", template = "reed_hollow",
       prefer = { "wet", "low" }, route = { "safe", "circle", "dungeon", "lore" }, extra = { "hamlet", "outpost" },
       dungeon = "crypt" },
-    { id = "hermit", circle = "hermit", name = "the Crag Tower", template = "crag_tower", prefer = { "high" },
+    { id = "hermit", circle = "hermit", key = "circle", name = "the Crag Tower", template = "crag_tower",
+      prefer = { "high" },
       route = { "safe", "circle", "dungeon", "lore" }, extra = { "hamlet", "outpost" }, dungeon = "mine" },
-    { id = "navigator", circle = "navigator", name = "the Harbour", template = "harbour", prefer = { "coast" },
+    { id = "navigator", circle = "navigator", key = "circle", name = "the Harbour", template = "harbour",
+      prefer = { "coast" },
       route = { "safe", "circle", "dungeon", "lore" }, extra = { "hamlet", "outpost", "outpost" },
       dungeon = "catacomb" },
-    { id = "astronomer", circle = "astronomer", name = "the Star-Grave", template = "star_grave",
+    { id = "astronomer", circle = "astronomer", key = "circle", name = "the Star-Grave", template = "star_grave",
       prefer = { "open", "high" }, route = { "safe", "circle", "dungeon", "lore" }, extra = { "hamlet", "outpost" },
       dungeon = "tomb" },
-    { id = "silent", circle = "silent", name = "the Spire", template = "spire", prefer = { "rough" },
+    { id = "silent", circle = "silent", key = "circle", name = "the Spire", template = "spire", prefer = { "rough" },
       route = { "safe", "circle", "dungeon", "lore" }, extra = { "hamlet", "outpost", "outpost" },
       dungeon = "elder_vault" },
     { id = "edge", name = "the Storm's Edge", template = "waystation", prefer = { "high", "open" },
-      route = { "safe", "lore" }, extra = { "outpost", "outpost" }, edge = true },
+      route = { "safe", "lore" }, extra = { "outpost", "outpost" }, edge = true, key = "safe" },
   },
   -- What each role is in the world (story.march adds it to the history).
   roles = {

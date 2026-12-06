@@ -8,11 +8,11 @@ After the prologue the story SHALL be played in the Ashen March: seven hubs (the
 - **THEN** every hub is 5-7 km from the one before and every place is on land within 3.5 km of its hub
 
 ### Requirement: The two-minute rule
-The route's goals SHALL follow one another at most 7 km apart (from Anarvan to the first), and most at most 4 km; the citadel's circle SHALL lie within 7 km of the Storm's Edge.
+The route's goals SHALL follow one another at most 7 km apart, and most at most 4 km; the first, the trail of ash, SHALL lie within 3.5 km of Anarvan, so that it is at most 7 km from wherever the prologue ends (3 km out of the valley); each hub's key goal (the trail of ash, the Circle member's site, the Storm's Edge) SHALL also be at most 7 km from the key goal before, so that going straight from one to the next keeps the rule; the citadel's circle SHALL lie within 7 km of the Storm's Edge.
 
 #### Scenario: The two-minute rule
 - **WHEN** the route is walked goal by goal from home in each of the twenty Marches
-- **THEN** no leg is longer than 7 km, more than half are at most 4 km, and the citadel's circle is within 7 km of the Storm's Edge
+- **THEN** the trail of ash is within 3.5 km of home, no leg is longer than 7 km, more than half are at most 4 km, no key goal is more than 7 km from the one before, and the citadel's circle is within 7 km of the Storm's Edge
 
 ### Requirement: The same March from the same seed
 The March SHALL depend only on the seed and the land: the same seed and home give the same places in the same order; the route begins with the trail of ash and ends with the Storm's Edge's lore stone.
