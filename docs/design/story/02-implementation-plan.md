@@ -508,3 +508,13 @@ Built as planned, with these differences:
 Gates: coverage C 97.41%, Lua gate passed; ASan 63/63; web builds; web-node 60/60 (one word-wrap check in `kit_variants` failed once under load and passed on rerun); Playwright 18/18. Bot runs: [2026-12-06-march-runs.md](../../playtests/2026-12-06-march-runs.md).
 
 Local coverage note: hit counts kept across many local runs pass gcovr's suspicious-hits threshold (2^32), and gcovr then counts those lines as uncovered. CI starts fresh and is not affected; locally use `--gcov-suspicious-hits-threshold 0`.
+
+### M2 `add-goal-guidance` (2026-12-07)
+
+Built as planned, with these differences:
+
+- **Side goals** are the March places not yet found within 4 km (safe places, sealed stairs, lore stones) and a rival mage within 7 km. A place counts as found within 100 m and stays found with the save.
+- **The goal line in the objective card** reads "Next: the herbalist's garden, 2.1 km to the north-west", with the next two goals under it. The calm HUD watches the goal, not its distance.
+- **The quest markers option** was not needed: the compass always marks the first goal.
+- **Landmarks** are a river, a ridge (100 m above both ends) or a lake on the way. They are tested in a created world (the water scenario), since the noise world has no rivers.
+- **The bot follows only the goal line.** Two of three runs went through the whole March; after the Circle the goal is the ritual, which has no place yet (M8). Runs: [2026-12-07-goal-runs.md](../../playtests/2026-12-07-goal-runs.md).

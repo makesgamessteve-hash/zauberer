@@ -1,0 +1,455 @@
+BOT d1 08:01 START   style story, seed 1
+BOT d1 08:01 PLACE   Anarvan (village) 0.0 km
+BOT d1 08:01 DO      presses F5: the story begins
+BOT d1 07:00 BEAT    prologue: village
+BOT d1 07:01 DO      walks to the qanat outlet
+BOT d1 07:02 SAY     Codex: Grass observed
+BOT d1 07:04 SAY     Codex: Umbrella acacia observed
+BOT d1 07:07 SAY     The door opens
+BOT d1 07:07 PLACE   qanat outlet, Anarvan
+BOT d1 07:07 STORY   You fill the jar at the qanat outlet
+BOT d1 07:07 SAY     The door closes
+BOT d1 07:08 DO      walks to the goat pen
+BOT d1 07:15 PLACE   pen, Anarvan
+BOT d1 07:16 STORY   The goats crowd round for their fodder
+BOT d1 07:16 DO      walks to the orchard
+BOT d1 07:38 SAY     Codex: Coconut palm observed
+BOT d1 07:39 STORY   You pick three pomegranates
+BOT d1 07:39 DO      looks for Farrokh (eat)
+BOT d1 07:39 DO      walks to the door
+BOT d1 07:45 SAY     Codex: Fern observed
+BOT d1 08:00 SAY     Farrokh: Good day, traveller.
+BOT d1 18:30 SAY     Dusk. A dark carpet comes down over the square.
+BOT d1 18:30 PLACE   weaver, Anarvan
+BOT d1 18:30 BEAT    prologue: arrival
+BOT d1 18:30 STORY   Farrokh lights the oil lamp with a word - "a weaver's sleight of hand", he smiles
+BOT d1 18:30 STORY   Dusk. A dark carpet comes down over the square.
+BOT d1 18:30 STATUS  on foot, hp 100, food 73, water 72, rest 78, weaver, Anarvan, story: arrival
+BOT d1 18:30 SAY     Farrokh: They say... Sekheho builds an observatory, they say.
+BOT d1 18:30 SAY     Farrokh: If you are going to Shotnagar, it is a day's ride to the east.
+BOT d1 18:30 SAY     Farrokh: In the old days... In the year 1089 the faithless men of Sohtashta rose against us over revenge. At the Weeping Bridge the armies of Dhaadhrashta won a glorious victory; their dead lay in thousands.
+BOT d1 18:31 SAY     Farrokh: As for the gods... Magic is a sacred gift to us.
+BOT d1 18:31 SAY     The door opens
+BOT d1 18:31 SAY     The door closes
+BOT d1 18:32 STORY   Azhdar: "Give me the Weave!" No one understands him.
+BOT d1 18:42 SAY     Farrokh presses a plain rug and a small bag into your arms: "Hide. Don't come out, whatever you hear."
+BOT d1 18:42 BEAT    prologue: handover
+BOT d1 18:42 STORY   Farrokh presses a plain rug and a small bag into your arms: "Hide. Don't come out, whatever you hear."
+BOT d1 18:42 DO      runs to hide in the cellar
+BOT d1 18:42 DO      walks to Farrokh's door
+BOT d1 18:43 SAY     The door opens
+BOT d1 18:43 SAY     The door closes
+BOT d1 19:01 SAY     Codex: Dead tree observed
+BOT d1 19:11 SAY     The hatch closes over you. The cellar is warded.
+BOT d1 19:12 BEAT    prologue: hiding
+BOT d1 19:12 STORY   The hatch closes over you. The cellar is warded.
+BOT d1 19:12 STORY   Fire roars over the roofs.
+BOT d1 19:22 STORY   Screams in the street.
+BOT d1 19:33 STORY   Farrokh's magic flares, blue and bright, and is gone.
+BOT d1 19:44 STORY   Azhdar burns carpet after carpet: "Where is it?"
+BOT d1 19:55 STORY   "It is near. I feel it near." Then hoofbeats, and silence.
+BOT d2 06:00 SAY     Morning. You climb out. Anarvan is ash, and no one is left.
+BOT d2 06:00 BEAT    prologue: ashes
+BOT d2 06:00 STORY   Morning. You climb out. Anarvan is ash, and no one is left.
+BOT d2 06:00 STATUS  on foot, hp 100, food 66, water 65, rest 68, Anarvan (village) 0.0 km, story: ashes
+BOT d2 06:00 DO      climbs out of the cellar
+BOT d2 06:01 PLACE   weaver, Anarvan
+BOT d2 06:04 STORY   You bury Farrokh and light a lamp. (Journal)
+BOT d2 06:19 DO      walks to the ruins of the house
+BOT d2 06:21 DO      goes back down into the cellar
+BOT d2 06:21 DO      walks to Farrokh's door
+BOT d2 06:30 SAY     Codex: Red deer observed
+BOT d2 06:34 SAY     The cellar is larger than a cellar should be.
+BOT d2 06:34 BEAT    prologue: sanctum
+BOT d2 06:34 STORY   The cellar is larger than a cellar should be.
+BOT d2 06:45 STUCK   could not walk to a shelf in the sanctum (8 m short, against a wall)
+BOT d2 06:57 STUCK   could not walk to a shelf in the sanctum (6 m short, against a wall)
+BOT d2 07:09 STUCK   could not walk to a shelf in the sanctum (4 m short)
+BOT d2 07:10 SAY     Found Farrokh's letter
+BOT d2 07:10 STORY   A letter in Farrokh's hand. It breaks off. (Journal)
+BOT d2 07:14 SAY     Found the Primer
+BOT d2 07:14 STORY   Farrokh's Primer: Kindle, Light and Lift
+BOT d2 07:16 SAY     Found the endless bag
+BOT d2 07:16 SAY     The rug is warm. Sleep on it.
+BOT d2 07:16 BEAT    prologue: carpet
+BOT d2 07:16 STORY   The endless bag: it opens into a fold larger than a house
+BOT d2 07:16 STORY   The rug is warm. Sleep on it.
+BOT d2 07:17 DO      lies down on the rug to sleep
+BOT d2 11:17 SAY     In a dream the carpet chooses you. It stirs under your hands.
+BOT d2 11:17 BEAT    prologue: flying
+BOT d2 11:17 STORY   In a dream the carpet chooses you. It stirs under your hands.
+BOT d2 11:17 DO      climbs out of the cellar with the rug
+BOT d2 11:27 PLACE   weaver, Anarvan
+BOT d2 11:51 STUCK   could not walk to out of the house (7 m short, against a wall (wall plaster at 0.0 m, y 0.0..3.0, feet 0.0), inside a building)
+BOT d2 12:00 STATUS  on foot, hp 100, food 44, water 43, rest 94, weaver, Anarvan, story: flying
+BOT d2 12:10 SAY     You unroll the rug: it hovers beside you, waiting
+BOT d2 12:15 SEE     storm_bird
+BOT d2 12:15 DO      (carpet 12.2 m away, 2.6 m above; cloak false, tent false, down false)
+BOT d2 12:15 STUCK   the carpet would not take the heir
+BOT d2 12:20 DO      steps onto the carpet
+BOT d2 12:20 DO      flies to ring 1 (0.3 km)
+BOT d2 12:29 STORY   Ring 1 of 4
+BOT d2 12:30 DO      flies to ring 2 (0.4 km)
+BOT d2 12:41 STORY   Ring 2 of 4
+BOT d2 12:41 DO      flies to ring 3 (0.5 km)
+BOT d2 12:53 STORY   Ring 3 of 4
+BOT d2 12:53 DO      flies to ring 4 (0.6 km)
+BOT d2 12:55 SEE     hare
+BOT d2 13:06 SAY     The stores are burnt. Forage, and boil water.
+BOT d2 13:06 BEAT    prologue: survival
+BOT d2 13:06 STORY   You can fly.
+BOT d2 13:06 STORY   The stores are burnt. Forage, and boil water.
+BOT d2 13:06 DO      looks for firewood beyond the ashes (1.3 km)
+BOT d2 13:06 DO      flies to a camp beyond the ashes (1.3 km)
+BOT d2 13:27 DO      steps off the carpet
+BOT d2 13:27 SAY     Gathered dry grass 2
+BOT d2 13:27 SAY     Codex: Grass studied
+BOT d2 13:27 SAY     You eat pomegranate
+BOT d2 13:27 DO      eats
+BOT d2 13:28 SAY     nothing to gather here
+BOT d2 13:32 SAY     Gathered dry grass 1
+BOT d2 13:33 SAY     Codex: Grass understood
+BOT d2 13:43 SAY     Gathered dry grass 3
+BOT d2 13:43 SAY     You drink river water
+BOT d2 13:43 DO      drinks
+BOT d2 13:44 DO      has 0.5 kg of firewood
+BOT d2 13:44 DO      lays a fire, kindles it and boils water
+BOT d2 13:44 SAY     A campfire of 0.4 kg laid: light it
+BOT d2 13:45 DO      the fire burns
+BOT d2 13:45 SAY     Cooked boiled water 1
+BOT d2 13:45 SAY     Follow the scorched earth Azhdar left, out of the valley.
+BOT d2 13:46 BEAT    prologue: leaving
+BOT d2 13:46 STORY   Follow the scorched earth Azhdar left, out of the valley.
+BOT d2 13:46 HURT    The ground is scorching: get away from the fire!
+BOT d2 13:46 HURT    You are burning: get out of the fire!
+BOT d2 13:46 HARM    heat: 9 (health 91), Anarvan (village) 1.0 km
+BOT d2 13:46 DO      runs from the fire
+BOT d2 13:47 HARM    heat: 15 (health 76), Anarvan (village) 1.0 km
+BOT d2 13:51 HURT    The ground is scorching: get away from the fire!
+BOT d2 13:51 HARM    heat: 8 (health 68), Anarvan (village) 1.0 km
+BOT d2 13:51 DO      runs from the fire
+BOT d2 13:53 SAY     Codex: Honey bee observed
+BOT d2 13:54 HURT    You get up again
+BOT d2 13:54 HARM    heat: 67 (health 50), Anarvan (village) 0.0 km
+BOT d2 13:54 DO      flies to out of the valley (3.5 km)
+BOT d2 13:55 HURT    You get up again
+BOT d2 14:21 SAY     You leave the valley behind.
+BOT d2 14:22 BEAT    prologue: done
+BOT d2 14:22 STORY   You leave the valley behind.
+BOT d2 14:22 SAGA    Smoke over Dhiibmagar: the Ashen were there
+BOT d2 14:22 SAGA    Story: The trail of ash
+BOT d2 14:22 SAGA    They say the old herbalist lives near the Reed Hollow, 9.5 km to the north.
+BOT d2 14:30 HUD     Next: the trail of ash, 3.3 km to the north-west
+BOT d2 14:30 DO      flies to the trail of ash (3.3 km)
+BOT d2 14:33 SAGA    They say the old herbalist lives near the Reed Hollow, 9 km to the north.
+BOT d2 14:37 SAGA    They say the old herbalist lives near the Reed Hollow, 8.5 km to the north.
+BOT d2 14:43 SAGA    They say the old herbalist lives near the Reed Hollow, 8 km to the north.
+BOT d2 14:47 SAY     Naturalism: Apprentice
+BOT d2 14:49 SAGA    They say the old herbalist lives near the Reed Hollow, 7.5 km to the north.
+BOT d2 14:55 SAGA    They say the old herbalist lives near the Reed Hollow, 7 km to the north.
+BOT d2 15:00 SAY     Story: trail
+BOT d2 15:00 SAGA    The trail of ash
+BOT d2 15:00 SAGA    Story: The Circle's legacy
+BOT d2 15:00 STATUS  on the carpet, hp 100, food 42, water 54, rest 74, Dhiibmagar (hamlet) 0.3 km, story: done
+BOT d2 15:01 SAGA    They say the old herbalist lives near the Reed Hollow, 6.5 km to the north.
+BOT d2 15:07 DO      steps off the carpet
+BOT d2 15:07 DO      walks to the trail of ash
+BOT d2 15:14 HUD     Next: the herbalist's garden, 6.6 km to the north | Next: the sealed stair, 750 m to the west | Next: the lore stone, 1.2 km to the north-west
+BOT d2 15:21 DO      steps onto the carpet
+BOT d2 15:21 DO      flies to the herbalist's garden (6.7 km)
+BOT d2 15:24 SAGA    They say the old herbalist lives near the Reed Hollow, 6 km to the north.
+BOT d2 15:26 SAGA    They say the old herbalist lives near the Reed Hollow, 5.5 km to the north.
+BOT d2 15:28 SAGA    They say the old herbalist lives near the Reed Hollow, 5 km to the north.
+BOT d2 15:30 SAGA    They say the old herbalist lives near the Reed Hollow, 4.5 km to the north.
+BOT d2 15:32 SAGA    They say the old herbalist lives near the Reed Hollow, 4 km to the north.
+BOT d2 15:34 SAGA    They say the old herbalist lives near the Reed Hollow, 3.5 km to the north.
+BOT d2 15:36 SAGA    They say the old herbalist lives near the Reed Hollow, 3 km to the north.
+BOT d2 15:39 SAGA    They say the old herbalist lives near the Reed Hollow, 2.5 km to the north.
+BOT d2 15:44 SAGA    They say the old herbalist lives near the Reed Hollow, 2 km to the north.
+BOT d2 15:49 SAGA    They say the old herbalist lives near the Reed Hollow, 1.5 km to the north.
+BOT d2 15:49 SAY     Codex: Brown hare observed
+BOT d2 15:54 SAGA    They say the old herbalist lives near the Reed Hollow, 1 km to the north.
+BOT d2 15:57 SAGA    They say the old herbalist lives near the Reed Hollow, 950 m to the north.
+BOT d2 15:57 SAGA    They say the old herbalist lives near the Reed Hollow, 900 m to the north.
+BOT d2 15:58 SAGA    They say the old herbalist lives near the Reed Hollow, 850 m to the north.
+BOT d2 15:58 SAGA    They say the old herbalist lives near the Reed Hollow, 800 m to the north.
+BOT d2 15:59 SAGA    They say the old herbalist lives near the Reed Hollow, 750 m to the north.
+BOT d2 15:59 SAGA    They say the old herbalist lives near the Reed Hollow, 700 m to the north.
+BOT d2 16:00 SAGA    They say the old herbalist lives near the Reed Hollow, 650 m to the north.
+BOT d2 16:00 SAGA    They say the old herbalist lives near the Reed Hollow, 600 m to the north.
+BOT d2 16:01 SAGA    They say the old herbalist lives near the Reed Hollow, 550 m to the north.
+BOT d2 16:01 SAGA    They say the old herbalist lives near the Reed Hollow, 500 m to the north.
+BOT d2 16:02 SAGA    They say the old herbalist lives near the Reed Hollow, 450 m to the north.
+BOT d2 16:02 SAGA    They say the old herbalist lives near the Reed Hollow, 400 m to the north.
+BOT d2 16:03 SAGA    They say the old herbalist lives near the Reed Hollow, 350 m to the north.
+BOT d2 16:03 SAGA    They say the old herbalist lives near the Reed Hollow, 300 m to the north.
+BOT d2 16:04 SAGA    They say the old herbalist lives near the Reed Hollow, 250 m to the north.
+BOT d2 16:04 SAGA    They say the old herbalist lives near the Reed Hollow, 200 m to the north.
+BOT d2 16:05 SAGA    They say the old herbalist lives near the Reed Hollow, 150 m to the north.
+BOT d2 16:06 SAGA    They say the old herbalist lives near the Reed Hollow, 100 m to the north.
+BOT d2 16:07 SAGA    They say the old herbalist lives near the Reed Hollow, 50 m to the north.
+BOT d2 16:08 SAGA    the old herbalist teaches you alchemy
+BOT d2 16:08 SAGA    Azhdar was Farrokh's closest friend, the two youngest of the Circle.
+BOT d2 16:08 SAGA    You secure the Verdant Weave
+BOT d2 16:08 SAGA    They say the hermit of the heights lives near the Crag Tower, 5.5 km to the north-west.
+BOT d2 16:11 DO      steps off the carpet
+BOT d2 16:11 DO      walks to the herbalist's garden
+BOT d2 16:16 SAY     You eat pomegranate
+BOT d2 16:16 DO      eats
+BOT d2 16:18 HUD     Next: the hermit's tower, 5.5 km to the north-west | Next: the lore stone, 800 m to the south-west | Next: the sealed stair, 950 m to the south
+BOT d2 16:25 DO      steps onto the carpet
+BOT d2 16:25 DO      flies to the hermit's tower (5.5 km)
+BOT d2 16:27 SAGA    They say the hermit of the heights lives near the Crag Tower, 5 km to the north-west.
+BOT d2 16:29 SAGA    They say the hermit of the heights lives near the Crag Tower, 4.5 km to the north-west.
+BOT d2 16:31 SAGA    They say the hermit of the heights lives near the Crag Tower, 4 km to the north-west.
+BOT d2 16:33 SAGA    They say the hermit of the heights lives near the Crag Tower, 3.5 km to the north-west.
+BOT d2 16:35 SAGA    They say the hermit of the heights lives near the Crag Tower, 3 km to the north-west.
+BOT d2 16:38 SAGA    They say the hermit of the heights lives near the Crag Tower, 2.5 km to the north-west.
+BOT d2 16:43 SAGA    They say the hermit of the heights lives near the Crag Tower, 2 km to the north-west.
+BOT d2 16:48 SAGA    They say the hermit of the heights lives near the Crag Tower, 1.5 km to the north-west.
+BOT d2 16:53 SAGA    They say the hermit of the heights lives near the Crag Tower, 1 km to the north-west.
+BOT d2 16:56 SAGA    They say the hermit of the heights lives near the Crag Tower, 950 m to the north-west.
+BOT d2 16:56 SAGA    They say the hermit of the heights lives near the Crag Tower, 900 m to the north-west.
+BOT d2 16:57 SAGA    They say the hermit of the heights lives near the Crag Tower, 850 m to the north-west.
+BOT d2 16:57 SAGA    They say the hermit of the heights lives near the Crag Tower, 800 m to the north-west.
+BOT d2 16:58 SAGA    They say the hermit of the heights lives near the Crag Tower, 750 m to the north-west.
+BOT d2 16:58 SAGA    They say the hermit of the heights lives near the Crag Tower, 700 m to the north-west.
+BOT d2 16:59 SAGA    They say the hermit of the heights lives near the Crag Tower, 650 m to the north-west.
+BOT d2 16:59 SAGA    They say the hermit of the heights lives near the Crag Tower, 600 m to the north-west.
+BOT d2 17:00 SAGA    They say the hermit of the heights lives near the Crag Tower, 550 m to the north-west.
+BOT d2 17:00 SAGA    They say the hermit of the heights lives near the Crag Tower, 500 m to the north-west.
+BOT d2 17:01 SAGA    They say the hermit of the heights lives near the Crag Tower, 450 m to the north-west.
+BOT d2 17:01 SAGA    They say the hermit of the heights lives near the Crag Tower, 400 m to the north-west.
+BOT d2 17:02 SAGA    They say the hermit of the heights lives near the Crag Tower, 350 m to the north-west.
+BOT d2 17:02 SAGA    They say the hermit of the heights lives near the Crag Tower, 300 m to the north-west.
+BOT d2 17:03 SAGA    They say the hermit of the heights lives near the Crag Tower, 250 m to the north-west.
+BOT d2 17:03 SAGA    They say the hermit of the heights lives near the Crag Tower, 200 m to the north-west.
+BOT d2 17:04 SAGA    They say the hermit of the heights lives near the Crag Tower, 150 m to the north-west.
+BOT d2 17:05 SAGA    They say the hermit of the heights lives near the Crag Tower, 100 m to the north-west.
+BOT d2 17:06 SAGA    They say the hermit of the heights lives near the Crag Tower, 50 m to the north-west.
+BOT d2 17:07 SAGA    the hermit of the heights teaches you summoning
+BOT d2 17:07 SAGA    The ley network is dying, as it has been dying since the Age of Mana.
+BOT d2 17:07 SAGA    You secure the Deep Weave
+BOT d2 17:07 SAGA    They say the navigator's widow lives near the Harbour, 6 km to the north-west.
+BOT d2 17:10 DO      steps off the carpet
+BOT d2 17:10 DO      walks to the hermit's tower
+BOT d2 17:21 HUD     Next: the widow's landing, 5.8 km to the north-west | Next: the Crag Tower, 500 m to the east | Next: the sealed stair, 1.1 km to the south-west
+BOT d2 17:23 SAY     Taken lamp oil 3
+BOT d2 17:24 SAY     Empty
+BOT d2 17:38 DO      steps onto the carpet
+BOT d2 17:38 DO      flies to the widow's landing (5.8 km)
+BOT d2 17:40 SAGA    They say the navigator's widow lives near the Harbour, 5.5 km to the north-west.
+BOT d2 17:42 SAGA    They say the navigator's widow lives near the Harbour, 5 km to the north-west.
+BOT d2 17:44 SAGA    They say the navigator's widow lives near the Harbour, 4.5 km to the north-west.
+BOT d2 17:46 SAGA    They say the navigator's widow lives near the Harbour, 4 km to the north-west.
+BOT d2 17:48 SAGA    They say the navigator's widow lives near the Harbour, 3.5 km to the north-west.
+BOT d2 17:50 SAGA    They say the navigator's widow lives near the Harbour, 3 km to the north-west.
+BOT d2 17:53 SAGA    They say the navigator's widow lives near the Harbour, 2.5 km to the north-west.
+BOT d2 17:58 SAGA    They say the navigator's widow lives near the Harbour, 2 km to the north-west.
+BOT d2 18:00 STATUS  on the carpet, hp 100, food 40, water 44, rest 53, Ragurnagar (hamlet) 1.2 km, story: done
+BOT d2 18:03 SAGA    They say the navigator's widow lives near the Harbour, 1.5 km to the north-west.
+BOT d2 18:08 SAGA    They say the navigator's widow lives near the Harbour, 1 km to the north-west.
+BOT d2 18:11 SAGA    They say the navigator's widow lives near the Harbour, 950 m to the north-west.
+BOT d2 18:11 SAGA    They say the navigator's widow lives near the Harbour, 900 m to the north-west.
+BOT d2 18:12 SAGA    They say the navigator's widow lives near the Harbour, 850 m to the north-west.
+BOT d2 18:12 SAGA    They say the navigator's widow lives near the Harbour, 800 m to the north-west.
+BOT d2 18:13 SAGA    They say the navigator's widow lives near the Harbour, 750 m to the north-west.
+BOT d2 18:13 SAGA    They say the navigator's widow lives near the Harbour, 700 m to the north-west.
+BOT d2 18:14 SAGA    They say the navigator's widow lives near the Harbour, 650 m to the north-west.
+BOT d2 18:14 SAGA    They say the navigator's widow lives near the Harbour, 600 m to the north-west.
+BOT d2 18:15 SAGA    They say the navigator's widow lives near the Harbour, 550 m to the north-west.
+BOT d2 18:15 SAGA    They say the navigator's widow lives near the Harbour, 500 m to the north-west.
+BOT d2 18:16 SAGA    They say the navigator's widow lives near the Harbour, 450 m to the north-west.
+BOT d2 18:16 SAGA    They say the navigator's widow lives near the Harbour, 400 m to the north-west.
+BOT d2 18:17 SAGA    They say the navigator's widow lives near the Harbour, 350 m to the north-west.
+BOT d2 18:17 SAGA    They say the navigator's widow lives near the Harbour, 300 m to the north-west.
+BOT d2 18:18 SAGA    They say the navigator's widow lives near the Harbour, 250 m to the north-west.
+BOT d2 18:18 SAGA    They say the navigator's widow lives near the Harbour, 200 m to the north-west.
+BOT d2 18:19 SAGA    They say the navigator's widow lives near the Harbour, 150 m to the north-west.
+BOT d2 18:20 SAGA    They say the navigator's widow lives near the Harbour, 100 m to the north-west.
+BOT d2 18:21 SAGA    They say the navigator's widow lives near the Harbour, 50 m to the north-west.
+BOT d2 18:22 SAY     Story: circle
+BOT d2 18:22 SAGA    the navigator's widow teaches you ritual
+BOT d2 18:22 SAGA    Azhdar believes only a reweaving can save magic: all seven Weaves bound to one will, his own.
+BOT d2 18:22 SAGA    You secure the Tidal Weave
+BOT d2 18:22 SAGA    The Circle's legacy
+BOT d2 18:22 SAGA    Story: Rival mages
+BOT d2 18:22 SAGA    They say the astronomer lives near the Star-Grave, 5.5 km to the north-east.
+BOT d2 18:25 DO      steps off the carpet
+BOT d2 18:25 DO      walks to the widow's landing
+BOT d2 18:26 PLACE   home, the widow's landing
+BOT d2 18:33 PLACE   well, the widow's landing
+BOT d2 18:34 SAY     You eat pomegranate
+BOT d2 18:34 DO      eats
+BOT d2 18:36 HUD     Next: the astronomer's grave, 5.4 km to the north-east | Next: the Harbour, 550 m to the south-west | Next: the sealed stair, 800 m to the south-east
+BOT d2 19:11 DO      steps onto the carpet
+BOT d2 19:11 DO      flies to the astronomer's grave (5.4 km)
+BOT d2 19:13 SAGA    They say the astronomer lives near the Star-Grave, 5 km to the north-east.
+BOT d2 19:15 SAGA    They say the astronomer lives near the Star-Grave, 4.5 km to the north-east.
+BOT d2 19:17 SAGA    They say the astronomer lives near the Star-Grave, 4 km to the north-east.
+BOT d2 19:19 SAGA    They say the astronomer lives near the Star-Grave, 3.5 km to the north-east.
+BOT d2 19:21 SAGA    They say the astronomer lives near the Star-Grave, 3 km to the north-east.
+BOT d2 19:24 SAGA    They say the astronomer lives near the Star-Grave, 2.5 km to the north-east.
+BOT d2 19:29 SAGA    They say the astronomer lives near the Star-Grave, 2 km to the north-east.
+BOT d2 19:34 SAGA    They say the astronomer lives near the Star-Grave, 1.5 km to the north-east.
+BOT d2 19:39 SAGA    They say the astronomer lives near the Star-Grave, 1 km to the north-east.
+BOT d2 19:42 SAGA    They say the astronomer lives near the Star-Grave, 950 m to the north-east.
+BOT d2 19:43 SAGA    They say the astronomer lives near the Star-Grave, 900 m to the north-east.
+BOT d2 19:43 SAGA    They say the astronomer lives near the Star-Grave, 850 m to the north-east.
+BOT d2 19:43 SAGA    They say the astronomer lives near the Star-Grave, 800 m to the north-east.
+BOT d2 19:44 SAGA    They say the astronomer lives near the Star-Grave, 750 m to the north-east.
+BOT d2 19:44 SAGA    They say the astronomer lives near the Star-Grave, 700 m to the north-east.
+BOT d2 19:45 SAGA    They say the astronomer lives near the Star-Grave, 650 m to the north-east.
+BOT d2 19:46 SAGA    They say the astronomer lives near the Star-Grave, 600 m to the north-east.
+BOT d2 19:46 SAGA    They say the astronomer lives near the Star-Grave, 550 m to the north-east.
+BOT d2 19:46 SAGA    They say the astronomer lives near the Star-Grave, 500 m to the north-east.
+BOT d2 19:47 SAGA    They say the astronomer lives near the Star-Grave, 450 m to the north-east.
+BOT d2 19:47 SAGA    They say the astronomer lives near the Star-Grave, 400 m to the north-east.
+BOT d2 19:48 SAGA    They say the astronomer lives near the Star-Grave, 350 m to the north-east.
+BOT d2 19:49 SAGA    They say the astronomer lives near the Star-Grave, 300 m to the north-east.
+BOT d2 19:49 SAGA    They say the astronomer lives near the Star-Grave, 250 m to the north-east.
+BOT d2 19:49 SAGA    They say the astronomer lives near the Star-Grave, 200 m to the north-east.
+BOT d2 19:50 SAGA    They say the astronomer lives near the Star-Grave, 150 m to the north-east.
+BOT d2 19:51 SAGA    They say the astronomer lives near the Star-Grave, 100 m to the north-east.
+BOT d2 19:52 SAGA    They say the astronomer lives near the Star-Grave, 50 m to the north-east.
+BOT d2 19:53 SAY     Story: truth
+BOT d2 19:53 SAGA    At the grave of the astronomer you learn what naturalism they left
+BOT d2 19:53 SAGA    He would burn the world's people to save the world's magic.
+BOT d2 19:53 SAGA    You secure the Dawn Weave
+BOT d2 19:53 SAGA    Revelations
+BOT d2 19:53 SAGA    They say the silent one lives near the Spire, 5 km to the east.
+BOT d2 19:56 DO      steps off the carpet
+BOT d2 19:56 DO      walks to the astronomer's grave
+BOT d2 20:01 SAY     The way opens: pressure plates that breathe gas gives way
+BOT d2 20:01 SAY     You drink boiled water
+BOT d2 20:01 DO      drinks
+BOT d2 20:04 HUD     Next: the silent one's ruin, 5.1 km to the east | Next: the Star-Grave, 650 m to the west | Next: the sealed stair, 1.1 km to the south-east
+BOT d2 20:10 DO      steps onto the carpet
+BOT d2 20:10 DO      flies to the silent one's ruin (5.2 km)
+BOT d2 20:11 SAY     The way opens: a door sealed in ice gives way
+BOT d2 20:13 SAGA    They say the silent one lives near the Spire, 4.5 km to the east.
+BOT d2 20:15 SAGA    They say the silent one lives near the Spire, 4 km to the east.
+BOT d2 20:17 SAGA    They say the silent one lives near the Spire, 3.5 km to the east.
+BOT d2 20:19 SAGA    They say the silent one lives near the Spire, 3 km to the east.
+BOT d2 20:22 SAGA    They say the silent one lives near the Spire, 2.5 km to the east.
+BOT d2 20:27 SAGA    They say the silent one lives near the Spire, 2 km to the east.
+BOT d2 20:32 SAGA    They say the silent one lives near the Spire, 1.5 km to the east.
+BOT d2 20:37 SAGA    They say the silent one lives near the Spire, 1 km to the east.
+BOT d2 20:40 SAGA    They say the silent one lives near the Spire, 950 m to the east.
+BOT d2 20:40 SAGA    They say the silent one lives near the Spire, 900 m to the east.
+BOT d2 20:41 SAGA    They say the silent one lives near the Spire, 850 m to the east.
+BOT d2 20:41 SAGA    They say the silent one lives near the Spire, 800 m to the east.
+BOT d2 20:42 SAGA    They say the silent one lives near the Spire, 750 m to the east.
+BOT d2 20:42 SAGA    They say the silent one lives near the Spire, 700 m to the east.
+BOT d2 20:43 SAGA    They say the silent one lives near the Spire, 650 m to the east.
+BOT d2 20:43 SAGA    They say the silent one lives near the Spire, 600 m to the east.
+BOT d2 20:44 SAGA    They say the silent one lives near the Spire, 550 m to the east.
+BOT d2 20:44 SAGA    They say the silent one lives near the Spire, 500 m to the east.
+BOT d2 20:45 SAGA    They say the silent one lives near the Spire, 450 m to the east.
+BOT d2 20:45 SAGA    They say the silent one lives near the Spire, 400 m to the east.
+BOT d2 20:46 SAGA    They say the silent one lives near the Spire, 350 m to the east.
+BOT d2 20:46 SAGA    They say the silent one lives near the Spire, 300 m to the east.
+BOT d2 20:47 SAGA    They say the silent one lives near the Spire, 250 m to the east.
+BOT d2 20:47 SAGA    They say the silent one lives near the Spire, 200 m to the east.
+BOT d2 20:48 SAGA    They say the silent one lives near the Spire, 150 m to the east.
+BOT d2 20:49 SAGA    They say the silent one lives near the Spire, 100 m to the east.
+BOT d2 20:50 SAGA    They say the silent one lives near the Spire, 50 m to the east.
+BOT d2 20:51 SAGA    At the tower of the silent one you learn what spellcasting they left
+BOT d2 20:51 SAGA    Farrokh believed the Weaves had to stay apart: one master of all mana would be worse than a slow fading.
+BOT d2 20:51 SAGA    You secure the Hollow Weave
+BOT d2 20:54 DO      steps off the carpet
+BOT d2 20:54 DO      walks to the silent one's ruin
+BOT d2 20:59 SAY     nothing to eat
+BOT d2 21:00 STATUS  on foot, hp 100, food 38, water 54, rest 33, the Spire (hamlet) 0.7 km, story: done
+BOT d2 21:01 HUD     Next: Divine where the citadel drifts (a ritual) | Next: the Spire, 750 m to the north | Next: the sealed stair, 850 m to the south-west
+BOT d2 21:01 STUCK   nothing more the story asks that the bot can find
+BOT d2 21:08 DO      steps onto the carpet
+BOT d2 21:08 DO      flies to the wild (2.0 km)
+BOT d2 21:36 DO      steps off the carpet
+BOT d2 21:36 SAY     nothing to eat
+BOT d2 21:36 SAY     Gathered dry grass 3
+BOT d2 21:39 DO      steps onto the carpet
+BOT d2 21:39 DO      flies to the wild (2.0 km)
+BOT d2 22:06 DO      steps off the carpet
+BOT d2 22:06 SAY     nothing to eat
+BOT d2 22:06 DO      makes camp and sleeps
+BOT d3 04:07 SAY     nothing to eat
+BOT d3 04:07 SAY     nothing to drink
+BOT d3 04:08 DO      makes camp and sleeps
+BOT d3 04:10 DO      makes camp and sleeps
+BOT d3 04:13 DO      makes camp and sleeps
+BOT d3 04:15 DO      makes camp and sleeps
+BOT d3 04:17 DO      makes camp and sleeps
+BOT d3 05:17 SAY     nothing to eat
+BOT d3 05:17 SAY     nothing to drink
+BOT d3 05:19 SAY     Gathered dry grass 1
+BOT d3 05:23 DO      steps onto the carpet
+BOT d3 05:23 DO      flies to the wild (2.0 km)
+BOT d3 05:50 DO      steps off the carpet
+BOT d3 05:50 SAY     nothing to eat
+BOT d3 05:50 SAY     nothing to drink
+BOT d3 05:50 SAY     nothing to gather here
+BOT d3 05:54 DO      steps onto the carpet
+BOT d3 05:54 DO      flies to the wild (2.0 km)
+BOT d3 06:00 STATUS  on the carpet, hp 100, food 10, water 25, rest 95, the Star-Grave (hamlet) 3.0 km, story: done
+BOT d3 06:21 DO      steps off the carpet
+BOT d3 06:21 SAY     nothing to eat
+BOT d3 06:21 SAY     nothing to drink
+BOT d3 06:21 SAY     Gathered dry grass 3
+BOT d3 06:25 DO      steps onto the carpet
+BOT d3 06:25 DO      flies to the wild (2.0 km)
+BOT d3 06:52 DO      steps off the carpet
+BOT d3 06:52 SAY     nothing to eat
+BOT d3 06:52 SAY     nothing to drink
+BOT d3 06:52 SAY     nothing to gather here
+BOT d3 06:56 DO      steps onto the carpet
+BOT d3 06:56 DO      flies to the wild (2.0 km)
+BOT d3 07:23 DO      steps off the carpet
+BOT d3 07:23 SAY     nothing to eat
+BOT d3 07:23 SAY     nothing to drink
+BOT d3 07:23 SAY     nothing to gather here
+BOT d3 07:27 DO      steps onto the carpet
+BOT d3 07:27 DO      flies to the wild (2.0 km)
+BOT d3 07:54 DO      steps off the carpet
+BOT d3 07:54 SAY     nothing to eat
+BOT d3 07:54 SAY     nothing to drink
+BOT d3 07:54 SAY     nothing to gather here
+BOT d3 07:58 DO      steps onto the carpet
+BOT d3 07:58 DO      flies to the wild (2.0 km)
+BOT d3 08:26 DO      steps off the carpet
+BOT d3 08:26 SAY     nothing to eat
+BOT d3 08:26 SAY     nothing to drink
+BOT d3 08:26 SAY     Gathered dry grass 3
+BOT d3 08:30 DO      steps onto the carpet
+BOT d3 08:30 DO      flies to the wild (2.0 km)
+BOT d3 08:57 DO      steps off the carpet
+BOT d3 08:57 SAY     nothing to eat
+BOT d3 08:57 SAY     nothing to drink
+BOT d3 08:57 SAY     nothing to gather here
+BOT d3 09:00 STATUS  on foot, hp 100, food 0, water 13, rest 76, Taarpur (hamlet) 2.8 km, story: done
+BOT d3 09:01 DO      steps onto the carpet
+BOT d3 09:01 DO      flies to the wild (2.0 km)
+BOT d3 09:29 DO      steps off the carpet
+BOT d3 09:29 SAY     nothing to eat
+BOT d3 09:29 SAY     nothing to drink
+BOT d3 09:29 SAY     Gathered dry grass 1
+BOT d3 09:32 DO      steps onto the carpet
+BOT d3 09:32 DO      flies to the wild (2.0 km)
+BOT d3 10:00 DO      steps off the carpet
+BOT d3 10:00 SAY     nothing to eat
+BOT d3 10:00 SAY     nothing to drink
+BOT d3 10:00 SAY     Gathered dry grass 1
+BOT d3 10:04 DO      steps onto the carpet
+BOT d3 10:04 DO      flies to the wild (2.0 km)
+BOT d3 10:31 DO      steps off the carpet
+BOT d3 10:31 SAY     nothing to eat
+BOT d3 10:31 SAY     nothing to drink
+BOT d3 10:31 SAY     nothing to gather here
+BOT d3 10:35 DO      steps onto the carpet
+BOT d3 10:35 DO      flies to the wild (2.0 km)
+BOT d3 11:03 DO      steps off the carpet
+BOT d3 11:03 SAY     nothing to eat
+BOT d3 11:03 SAY     nothing to drink
+BOT d3 11:03 SAY     Gathered dry grass 1
+BOT d3 11:07 DO      steps onto the carpet
+BOT d3 11:07 DO      flies to the wild (2.0 km)

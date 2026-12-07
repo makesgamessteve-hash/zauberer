@@ -13,5 +13,5 @@
 ## 3. Checks
 
 - [x] 3.1 `tests/lua/test_goals.lua`; the march and water scenarios
-- [ ] 3.2 Bot runs: prologue to the end of the Circle following only the HUD's line
+- [x] 3.2 Bot runs: prologue to the end of the Circle following only the HUD's line
 - [ ] 3.3 Fast gate; milestone gates; gh-pages
