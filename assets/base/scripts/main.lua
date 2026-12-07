@@ -53,6 +53,7 @@ local director = require("story.director")
 local prologue = require("story.prologue")
 local coopplay = require("coop.play")
 local saga = require("story.saga")
+local goals = require("story.goals")
 local weave = require("coop.weave")
 local text = require("ui.text")
 local settings = require("ui.settings")
@@ -471,11 +472,8 @@ end
 -- Where the story asks the heir to go now (the prologue's next place, or the next of the Circle).
 function game.goal_pos()
   if game.saga then
-    for _, mb in ipairs(require("story.narrative").data().circle) do
-      local site = game.saga.N.sites[mb.id]
-      if site and not game.saga.N.remnants[mb.id] then return site.pos end
-    end
-    return nil
+    local g = saga.goals(game.saga, (game.walker and game.walker.pos) or game.carpet.pos)[1]
+    return g and g.pos, g and g.name
   end
   if game.story then return select(2, prologue.goal(game.story)) end
   return nil
@@ -490,7 +488,11 @@ end
 -- The story so far, for the help page: the goal and what was said lately.
 function game.story_lines()
   local at = (game.walker and game.walker.pos) or (game.carpet and game.carpet.pos)
-  if game.saga then return saga.hud_lines(game.saga, at) end
+  if game.saga then
+    local out = goals.journal(game.saga, at)
+    for _, l in ipairs(saga.hud_lines(game.saga, at)) do out[#out + 1] = l end
+    return out
+  end
   if game.story then return prologue.hud_lines(game.story, at) end
   return {}
 end
@@ -1336,6 +1338,10 @@ local function flight_tick(dt)
       for _, id in ipairs(done) do pack.say(game.pack, "Story: " .. id) end
       for _, id in ipairs(done) do journal.finish(game.journal, "Story: " .. id) end
       if #done > 0 then soundscape.play(game.sound, "beat") end
+      if game.worldmap and (#done > 0 or #game.saga.found_now > 0 or not game.saga.mapped) then
+        game.saga.mapped = true -- (the March places known, on the map)
+        for _, pl in ipairs(goals.known(game.saga)) do worldmap.know(game.worldmap, game.home.pos, pl.name, pl.pos) end
+      end
       if game.saga.ending and not game.saga.ending_seen then game.show_ending() end
       if #done > 0 then game.autosave("story") end
     end
@@ -1423,10 +1429,8 @@ local function hud_source(lines)
   src.look_heading = w and w.heading or (c.heading + game.rider.yaw)
   local sky = world.sky(me)
   src.night = sky ~= nil and sky.daylight < 0.2
-  src.goal_pos = game.goal_pos()
-  if src.goal_pos then
-    src.goal_name = game.story and select(1, prologue.goal(game.story)) or nil
-  end
+  src.goal_pos, src.goal_name = game.goal_pos()
+  if src.goal_pos and game.story then src.goal_name = select(1, prologue.goal(game.story)) end
   -- Places the heir has come near, within 6 km, on the compass.
   if game.worldmap then
     local x, y = worldmap.offset(game.home.pos, me)
@@ -1457,11 +1461,18 @@ local function hud_source(lines)
         { text = "Pick pomegranates", done = S.chores.pomegranates }, { text = "Talk to Farrokh", done = S.talked } }
     end
   elseif game.saga then
-    local first = saga.hud_lines(game.saga, me)[1]
-    if type(first) == "string" then src.objective = { title = (first:gsub("^Story: ", "")) } end
+    local shown = saga.goals(game.saga, me)
+    if shown[1] then
+      src.objective = { title = goals.line(shown[1]), id = shown[1].id, steps = {} }
+      for i = 2, #shown do src.objective.steps[#src.objective.steps + 1] = { text = goals.line(shown[i], "Then") } end
+    else
+      local first = saga.hud_lines(game.saga, me)[1]
+      if type(first) == "string" then src.objective = { title = (first:gsub("^Story: ", "")) } end
+    end
   end
-  if src.objective and game.last_goal ~= src.objective.title then
-    game.last_goal, game.goal_since = src.objective.title, engine.time()
+  local goal_id = src.objective and (src.objective.id or src.objective.title)
+  if goal_id and game.last_goal ~= goal_id then
+    game.last_goal, game.goal_since = goal_id, engine.time()
   end
   if src.objective then src.objective.fresh = engine.time() - (game.goal_since or 0) < 4 end
   src.hp, src.hp_max = game.health.hp, game.health.max
@@ -1534,12 +1545,14 @@ local function hud_source(lines)
       storyui.heard(game.story_ui, line, now, true)
     end
   end
-  local part = game.story and game.story.beat or (src.objective and src.objective.title)
+  local chapter = game.saga and saga.hud_lines(game.saga, me)[1]
+  chapter = type(chapter) == "string" and chapter:gsub("^Story: ", "") or nil
+  local part = game.story and game.story.beat or chapter or (src.objective and src.objective.title)
   if part and game.story_part and part ~= game.story_part and src.objective then
     local t = world.time()
     local prologue_part = game.story and ({ village = true, handover = true, ashes = true })[part]
     local act = game.saga and "The Circle" or (prologue_part and "Prologue" or "Act I")
-    storyui.turn(game.story_ui, act, src.objective.title,
+    storyui.turn(game.story_ui, act, chapter or src.objective.title,
       string.format(i18n.t("Day %d of %s, %02d:00"), t.day, i18n.t(t.season), t.hour), now)
   end
   game.story_part = part

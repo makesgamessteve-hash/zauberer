@@ -14,6 +14,7 @@ local campaign = require("story.campaign")
 local underground = require("places.underground")
 local history = require("people.history")
 local game = demo.game
+local goals = require("story.goals")
 local P = game.world_places.places
 for _ = 1, 600 do
   step(1)
@@ -55,6 +56,25 @@ do
   expect(math.abs(world.distance(S.nexus, c) - finale.DRIFT) < 50, "about 3 km round its nexus")
   local done = saga.tick(S, { P = P, pos = S.trail, now = now, economy = game.world_places.folk.economy })
   expect(done[1] == "trail", "the trail followed")
+end
+
+-- spec: hud: The goal line after the prologue
+-- spec: world-map: The first hub on the map
+do
+  S.N.done.trail = nil -- (as just after the prologue)
+  local first = goals.shown(S, home)[1]
+  expect(first and first.id == "trail" and first.dist <= 4000, "the HUD's goal: the trail of ash within 4 km")
+  game.saga = S
+  for _ = 1, 3 do step(1) end
+  local st = game.hud_ui.state
+  local title = st.objective and st.objective.title
+  expect(title and title:find("^Next: the trail of ash, "), tostring(title))
+  expect(st.compass and st.compass.marks, "the compass")
+  local hub1 = false
+  for _, p in ipairs(game.worldmap.places) do hub1 = hub1 or p.name == march.hub(S.M, "camp").spec.name end
+  expect(hub1, "the first hub on the map")
+  game.saga = nil
+  S.N.done.trail = true
 end
 
 -- spec: ashen-march: Places come to be as the heirs approach

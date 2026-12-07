@@ -20,7 +20,6 @@ local news = require("player.news")
 local walkerm = require("player.walker")
 local underground = require("places.underground")
 local peopling = require("people.peopling")
-local history = require("people.history")
 local pack = require("player.pack")
 
 -- ---- the log ---------------------------------------------------------------
@@ -806,24 +805,15 @@ local function play_prologue()
 end
 
 -- ---- after the prologue ----------------------------------------------------
-local function saga_target()
-  local A = game.saga
-  if not A then return nil end
-  local N = A.N
-  if A.trail and not N.done.trail then return A.trail, "the trail of ash" end
-  for _, m in ipairs(require("story.narrative").data().circle) do
-    local site = N.sites[m.id]
-    if site and not N.remnants[m.id] then return site.pos, site.name end
+local last_line
+local function saga_target() -- (only what the HUD's goal line shows)
+  if not game.saga then return nil end
+  local o = game.hud_ui and game.hud_ui.state and game.hud_ui.state.objective
+  if o and o.title ~= last_line then
+    last_line = o.title
+    log("HUD", o.title)
   end
-  local mage, md -- (a rival is no step of the story: only one within a short hop)
-  for _, m in ipairs(A.R and A.R.list or {}) do
-    local st = not A.met[m.id] and history.get(P.db, m.sanctum)
-    local d = st and dist(me(), st.pos)
-    if d and d <= 7000 and (not md or d < md) then mage, md = m, d end
-  end
-  if mage then return history.get(P.db, mage.sanctum).pos, "the rival " .. tostring(mage.name) end
-  if A.citadel and not A.duel then return A.citadel, "Azhdar's citadel" end
-  return nil
+  return game.goal_pos()
 end
 
 local function visit_people()

@@ -35,6 +35,13 @@ expect_eq(kind, "river")
 expect(depth > 0.3, "a channel deep enough to float in")
 expect(math.sqrt(east * east + north * north) > 0.3, "a current")
 expect(world.height(river) < surface, "the bed lies below the water")
+-- spec: narrative-director: A landmark on the way
+local crossed = false -- (a rumour's way across it names it)
+for k = 0, 7 do
+  local a, b = world.move(river, k * math.pi / 4, -600, 0, 0), world.move(river, k * math.pi / 4, 600, 0, 0)
+  crossed = crossed or require("story.goals").landmark(a, b) == "past the river"
+end
+expect(crossed, "past the river")
 local lake = world.find_water(here, "lake", 400000)
 expect(lake, "a lake")
 local lake_kind, lake_surface = world.water(lake)

@@ -14,6 +14,7 @@ local aftermath = require("story.aftermath")
 local duel = require("story.duel")
 local history = require("people.history")
 local march = require("story.march")
+local goals = require("story.goals")
 
 local saga = {}
 
@@ -23,12 +24,13 @@ saga.RIVAL = 100     -- metres from a rival's sanctum at which they are met
 function saga.new(saved)
   saved = type(saved) == "table" and saved or {}
   return { N = narrative.new(saved.narrative), C = campaign.new(saved.campaign), ending = saved.ending,
-    years = saved.years or 0, lines = {}, met = saved.met or {}, choice = 1, ending_seen = saved.ending_seen }
+    years = saved.years or 0, lines = {}, met = saved.met or {}, choice = 1, ending_seen = saved.ending_seen,
+    found = saved.found or {} }
 end
 
 function saga.snapshot(S)
   return { narrative = narrative.snapshot(S.N), campaign = campaign.snapshot(S.C), ending = S.ending,
-    years = S.years, met = S.met, ending_seen = S.ending_seen }
+    years = S.years, met = S.met, ending_seen = S.ending_seen, found = S.found }
 end
 
 local function say(S, text)
@@ -42,6 +44,7 @@ end
 -- with the burning of the hamlet in the first hub (the trail of ash).
 function saga.begin(S, P, now)
   local db, grid = P.db, P.grid
+  S.db = db
   local home = history.get(db, db.story.anarvan).pos
   S.M = march.build(db.seed or P.seed or 0, home, march.terrain(grid))
   march.install(S.M, db, grid)
@@ -78,6 +81,7 @@ end
 function saga.tick(S, ctx)
   local P = ctx.P
   local db = P.db
+  S.found_now = goals.find(S, ctx.pos)
   local done = narrative.count(S.N.done)
   local ev = campaign.tick(S.C, db, S.N, ctx.now, done, { set_ley = mana.set_ley_strength,
     ley = mana.ley(ctx.pos).strength })
@@ -156,6 +160,11 @@ function saga.divine(S, now, ritual_tier)
     say(S, why)
   end
   return p
+end
+
+-- The goals shown now (story.goals), from where an heir is.
+function saga.goals(S, pos)
+  return goals.shown(S, pos)
 end
 
 -- What the heirs should do now, and rumours of it.
