@@ -3,9 +3,10 @@
 -- graph of beats (data/story.lua), anchored into the generated world.
 -- The Circle's remnants are found in the Ashen March (story.march), each
 -- in its own hub near Anarvan (the same seed gives the same story).
--- Rumours point to what comes next by direction and distance, never by a
--- marker. Heirs who join later meet the others at a reunion in a
--- settlement on the way. The backstory is already in the history
+-- Rumours point to what comes next: in the March exactly (the distance
+-- in km, the compass point and a landmark between), elsewhere vaguely.
+-- Heirs who join later meet the others at a reunion in a settlement on the
+-- way. The backstory is already in the history
 -- (people.chronicle weaves it in at world creation).
 local npcs = require("people.npcs")
 
@@ -155,8 +156,8 @@ function narrative.rumour(N, from)
   for _, m in ipairs(narrative.data().circle) do
     local site = N.sites[m.id]
     if site and not N.remnants[m.id] then
-      return "They say " .. m.role .. " lives near " .. (site.near or site.name) .. ", "
-        .. npcs.directions(from, site.pos) .. "."
+      local way = site.near and require("story.goals").directions(from, site.pos) or npcs.directions(from, site.pos)
+      return string.format("They say %s lives near %s, %s.", m.role, site.near or site.name, way)
     end
   end
   return nil
