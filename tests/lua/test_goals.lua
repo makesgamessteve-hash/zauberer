@@ -98,6 +98,23 @@ test.case("the goal line and the journal", function()
   text = table.concat(text, "\n")
   test.expect(text:find("Find the hermit of the heights", 1, true), "an open goal")
   test.expect(text:find("Chapters done:", 1, true) and text:find("The trail of ash", 1, true), "a chapter done")
+  S.N.done.circle = true
+  text = {}
+  for _, l in ipairs(goals.journal(S, home)) do text[#text + 1] = type(l) == "table" and l.raw or l end
+  test.expect(table.concat(text, "\n"):find("Found the old herbalist", 1, true), "who was found in the Circle")
+end)
+
+test.case("a rival's sanctum near is a side goal until met", function()
+  local S = saga_state()
+  S.N.done.trail = true
+  local near = world.move(home, 0, 3000, 0, 0)
+  S.R = { list = { { id = "r1", name = "the Ember Witch", sanctum = "place:r1" } } }
+  S.db = { by_id = { ["place:r1"] = { pos = near } } }
+  local rival
+  for _, g in ipairs(goals.list(S, home)) do rival = rival or (g.id == "rival:r1" and g) end
+  test.expect(rival and rival.kind == "side" and rival.chapter == "rivals", "a rival near")
+  S.met = { r1 = true }
+  for _, g in ipairs(goals.list(S, home)) do test.expect(g.id ~= "rival:r1", "not once met") end
 end)
 
 -- spec: narrative-director: Exact rumours in the March

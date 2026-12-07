@@ -73,6 +73,16 @@ do
   local hub1 = false
   for _, p in ipairs(game.worldmap.places) do hub1 = hub1 or p.name == march.hub(S.M, "camp").spec.name end
   expect(hub1, "the first hub on the map")
+  local journal = game.story_lines()
+  expect(journal[1] == "Goals:", "the journal begins with the goals")
+  -- With nothing left to go to, the HUD keeps to the story's own line.
+  local found, remnants = S.found, S.N.remnants
+  S.found, S.N.remnants, S.N.done.trail = {}, {}, true
+  for _, pl in ipairs(S.M.places) do S.found[pl.tag] = true end
+  for _, m in ipairs(require("story.narrative").data().circle) do S.N.remnants[m.id] = true end
+  expect(#saga.goals(S, game.carpet.pos) == 0, "no goal with a place left")
+  for _ = 1, 2 do step(1) end
+  S.found, S.N.remnants = found, remnants
   game.saga = nil
   S.N.done.trail = true
 end
