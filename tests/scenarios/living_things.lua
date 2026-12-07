@@ -249,8 +249,32 @@ local function fetch_water(times)
   walk_to(camp.pos)
 end
 
+-- The mage moves off a seat that the fire has heated (the ground by a
+-- campfire warms as it burns on) to a cool one by it, or a step further out.
+local function keep_cool()
+  local w = game.walker
+  local here = w and sim.fire_at(w.pos)
+  if not (here and here.loaded and (here.burning or here.temperature >= 50)) then return end
+  local seat = camp.seated and find_seat()
+  for r = 3, 8 do
+    for k = 0, 15 do
+      if seat then break end
+      local p = world.move(camp.hearth, camp.river + k * math.pi / 8, r, 0)
+      local c = sim.fire_at(p)
+      if c.loaded and not c.burning and not c.water and c.temperature < 50 then
+        p.alt = world.ground_height(p)
+        seat = p
+      end
+    end
+  end
+  if not seat then return end
+  camp.pos = seat
+  walk_to(seat)
+end
+
 local function at_fire()
   walk_to(camp.pos)
+  keep_cool()
 end
 
 -- A campfire at the camp, laid from the pack's firewood and lit with Kindle
@@ -303,6 +327,7 @@ local function live_until(t)
   while world.time().time < t - 1 do
     world.set_time(math.min(world.time().time + LAPSE, t))
     step(1)
+    keep_cool()
     if game.health.down then return false end
     if s.food < 55 then press("eat") end
     if s.water < 55 then press("drink") end
@@ -370,13 +395,20 @@ local function scent_evening()
     temperature = weather.temperature }, 3600)
   at_fire()
   step(60 * 10) -- the scent drifts downwind
+  -- (just the two wolves: whatever else lives by the camp keeps away, so
+  -- nothing but them comes near the mage this evening)
+  for _, id in ipairs(sim.creatures_near(camp.pos, 300)) do sim.remove_creature(id) end
   local a = sim.spawn_creature("wolf", down)
   local b = sim.spawn_creature("wolf", up)
   for _, id in ipairs({ a, b }) do sim.set_needs(id, { hunger = 1, thirst = 0, energy = 1 }) end
   local nearest_a, nearest_b, tracked = 1e9, 1e9, false
-  for _ = 1, 60 * 90 do
+  for i = 1, 60 * 90 do
     step(1)
-    expect(game.walker, "still on foot")
+    if i % 60 == 0 then keep_cool() end
+    if not game.walker then
+      expect(false, string.format("still on foot (health %.0f, down %s)", game.health.hp, tostring(game.health.down)))
+      break
+    end
     local wa, wb = sim.creature(a), sim.creature(b)
     nearest_a = math.min(nearest_a, world.distance(wa.pos, game.walker.pos))
     nearest_b = math.min(nearest_b, world.distance(wb.pos, game.walker.pos))
