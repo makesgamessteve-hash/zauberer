@@ -808,10 +808,14 @@ end
 local last_line
 local function saga_target() -- (only what the HUD's goal line shows)
   if not game.saga then return nil end
-  local o = game.hud_ui and game.hud_ui.state and game.hud_ui.state.objective
-  if o and o.title ~= last_line then
-    last_line = o.title
-    log("HUD", o.title)
+  local goals = require("story.goals")
+  local shown = game.saga and require("story.saga").goals(game.saga, me()) or {}
+  local id = shown[1] and shown[1].id
+  if id ~= last_line then -- (the line the HUD shows, logged when the goal changes)
+    last_line = id
+    local text = {}
+    for _, g in ipairs(shown) do text[#text + 1] = goals.line(g) end
+    log("HUD", #text > 0 and table.concat(text, " | ") or "(no goal with a place)")
   end
   return game.goal_pos()
 end

@@ -122,8 +122,9 @@ function hud.gather(h, src, now)
       icon = t.icon, alpha = math.min(1, hud.TOAST_LIFE - (now - t.born)) }
   end
   s.mods = src.mods or {}
-  -- Events and danger decide the calm HUD.
-  local sig = table.concat({ s.prompt and s.prompt.verb or "", #s.vitals.needs, s.objective and s.objective.title or "",
+  -- Events and danger decide the calm HUD (a goal's distance changing is no event).
+  local goal = s.objective and (s.objective.id or s.objective.title) or ""
+  local sig = table.concat({ s.prompt and s.prompt.verb or "", #s.vitals.needs, goal,
     src.device or "", src.hp and math.floor(src.hp) or 0 }, "|")
   if sig ~= h.sig then
     h.sig = sig

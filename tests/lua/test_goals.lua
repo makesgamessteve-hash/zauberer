@@ -122,3 +122,19 @@ test.case("the goal line in German", function()
   test.expect(line:find("Als Nächstes: ", 1, true) and line:find("Nordwesten", 1, true), line)
   test.expect(way:find("2.5 km nach Nordwesten", 1, true) and way:find("hinter dem Fluss", 1, true), way)
 end)
+
+-- spec: hud: The goal line after the prologue
+test.case("a goal coming nearer does not keep the HUD from calm", function()
+  local hudui = require("ui.hud")
+  local h = hudui.new()
+  local src = { me = home, needs = {}, news = {}, objective = { id = "circle:herbalist", title = "Next: x, 2.1 km" } }
+  hudui.gather(h, src, 0)
+  for t = 1, hudui.CALM + 2 do
+    src.objective = { id = "circle:herbalist", title = string.format("Next: x, %.1f km", 2.1 - t / 10) }
+    hudui.gather(h, src, t)
+  end
+  test.expect(hudui.state(h).calm, "calm while the distance changes")
+  src.objective = { id = "circle:hermit", title = "Next: y, 5.0 km" }
+  hudui.gather(h, src, hudui.CALM + 3)
+  test.expect(not hudui.state(h).calm, "a new goal is news")
+end)
