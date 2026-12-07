@@ -494,7 +494,7 @@ class ScenarioTests(EngineTestCase):
         self.assert_ok(self.scenario("flight_controls"))
 
     def test_ten_minutes_of_flight(self):
-        self.assert_ok(self.scenario("flight_endless"))
+        self.assert_ok(self.scenario("flight_endless", timeout=600))  # (36,000 ticks: near 900 s under ASan alone)
 
     # spec: webxr-session: No session on the desktop
     # spec: webxr-session: Head pose reaches Lua
