@@ -20,6 +20,7 @@ return {
   { file = "sprites/firefly.png", author = "Zauberer contributors", source = "tools/gen/gen_sprites.py", license = "CC-BY-4.0" },
   { file = "sprites/butterfly.png", author = "Zauberer contributors", source = "tools/gen/gen_sprites.py", license = "CC-BY-4.0" },
   { file = "sprites/flora.png", author = "Zauberer contributors", source = "tools/gen/gen_flora.py", license = "CC-BY-4.0" },
+  { file = "sprites/ashen.png", author = "Zauberer contributors", source = "tools/gen/gen_ashen.py", license = "CC-BY-4.0" },
   { file = "models/carpet.glb", author = "Zauberer contributors", source = "tools/gen/gen_carpet.py", license = "CC-BY-4.0" },
   { file = "models/tent.glb", author = "Zauberer contributors", source = "tools/gen/gen_home.py", license = "CC-BY-4.0" },
   { file = "models/room.glb", author = "Zauberer contributors", source = "tools/gen/gen_home.py", license = "CC-BY-4.0" },

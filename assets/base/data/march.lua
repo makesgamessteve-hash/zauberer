@@ -47,7 +47,7 @@ return {
     circle = { radius = 2000 },
     dungeon = { radius = 2400, site = "dungeon entrance", prefer = { "rough" } },
     lore = { radius = 2800, site = "lore stone", prefer = { "high" } },
-    outpost = { radius = 3000, site = "ash outpost" },
+    outpost = { radius = 3000, site = "ash outpost", buildings = 2, population = 0 }, -- (laid out by story.outposts)
   },
   -- Where each Circle member is found: a settlement of a type, or a site.
   circle = {

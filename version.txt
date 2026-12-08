@@ -1,1 +1,1 @@
-Zauberer web build (single-threaded) of b25f5c0, 1.0.0-rc.1: the goal line in the Ashen March.
+Zauberer web build (single-threaded) of 0605d4a, 1.0.0-rc.1: the Ashen's enemies.

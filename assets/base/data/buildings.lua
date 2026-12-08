@@ -75,6 +75,10 @@ return {
     well_house = { size = { 6, 8 }, rooms = { { id = "cistern", share = 1, required = true } } },
     castle_tower = { size = { 7, 9 }, rooms = { { id = "guardroom", share = 1, required = true },
       { id = "guardroom", share = 1, required = true, upstairs = true } } },
+    -- The Ashen's outposts (story.outposts).
+    watchtower = { size = { 6, 7 }, round = true, rooms = { { id = "guardroom", share = 1, required = true },
+      { id = "guardroom", share = 1, required = true, upstairs = true } } },
+    kiln = { size = { 5, 6 }, round = true, rooms = { { id = "furnace", share = 1, required = true } } },
     weaver = { size = { 9, 13 }, rooms = { { id = "hearth", share = 3, required = true },
       { id = "loomroom", share = 3, required = true, off = "hearth" },
       { id = "sleeping", share = 2, required = true, off = "hearth" }, { id = "store", share = 1, off = "loomroom" } } },

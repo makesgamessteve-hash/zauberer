@@ -24,4 +24,10 @@ return {
   { id = "stilt_village", name = "stilt village", buildings = { 10, 50 }, people = 5, roles = { "shrine", "dock" },
     stilts = true },
   { id = "cliff_dwellings", name = "cliff dwellings", buildings = { 10, 60 }, people = 5, roles = { "cistern" } },
+  -- The Ashen's outposts in the March (story.outposts): no people, a garrison.
+  { id = "ash_watchtower", name = "burnt watchtower", buildings = { 1, 3 }, people = 0, roles = { "watchtower" },
+    ashen = true },
+  { id = "ash_kiln", name = "ash kiln", buildings = { 1, 3 }, people = 0, roles = { "kiln" }, ashen = true },
+  { id = "raider_camp", name = "raider camp", buildings = { 2, 5 }, people = 0, roles = {}, tents = true,
+    ashen = true },
 }

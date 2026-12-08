@@ -20,6 +20,23 @@
 --   stamina  seconds it can run before it is spent and slows (default 50)
 -- Butchering (concept 5.12): products: items and how many from a whole carcass
 -- Summoning (concept 3.4): summoned = true for beings the mage forms (never wild)
+-- The Ashen's creatures (story redesign M3): never wild (no density); they
+-- live at the Ashen's outposts (story.outposts) and are made stronger with
+-- the chapter. ashen = true, and:
+--   hostile     hunts the player whatever its hunger or diet
+--   range       metres it strikes the player from, keeping that far
+--   flee_below  share of its full health under which it flees the player
+--   reach_air   a flier that hunts the player on the carpet too
+--   yield_below share of its full health under which it yields (a raider)
+--   sprite      drawn as a frame of sprites/ashen (8 directions, 2 steps)
+--   harm        { kind, amount } a strike does to the player at chapter 1
+--   strike      what a strike is: "bite", "embers" (sets dry ground
+--               alight), "slam", "bolt" (a spell of its colour), "veil"
+--               (blinds for a moment) or "throw"
+--   regrows     health a second it regrows from ash while dry (a golem)
+--   colours     share of each colour's magic it shrugs off (negative: it is
+--               weak to it, harmed the more)
+--   weakness    the colour it is weakest to, shown once it is studied
 return {
   {
     id = "wolf", products = { raw_meat = 6, hide = 1 }, stamina = 120, activity = "twilight", name = "Grey wolf", length = 1.4, mass = 40, walk = 1.6, run = 10,
@@ -85,5 +102,58 @@ return {
     diet = "herbivore", sight = 80, hearing = 40, smell = 0, health = 10, aggression = 0, fear_of_fire = 0,
     fear_of_player = 0, thirst = 0, magical = true, mana = "light", motes = 8, color = { 1, 1, 0.8 },
     density = 0, habitat = {}, growth = 0,
+  },
+  -- The Ashen's creatures (never wild).
+  {
+    id = "cinder_hound", ashen = true, hostile = true, sprite = "hound", name = "Cinder hound", length = 1.2, mass = 30,
+    walk = 2, run = 11, diet = "carnivore", pack = true, sight = 120, hearing = 150, smell = 200, health = 40,
+    aggression = 1, fear_of_fire = 0, fear_of_player = 0, thirst = 0, stamina = 300, activity = "any",
+    resist = { heat = 1, smoke = 1 }, color = { 0.24, 0.2, 0.19 }, density = 0, habitat = {}, growth = 0,
+    group = { 3, 5 }, harm = { "heat", 6 }, strike = "embers", colours = { fire = 1, water = -0.6 },
+    weakness = "water",
+  },
+  {
+    id = "ash_golem", ashen = true, hostile = true, sprite = "golem", name = "Ash golem", length = 2.4, mass = 400,
+    walk = 1, run = 2, diet = "carnivore", sight = 60, hearing = 60, smell = 0, health = 200, aggression = 1,
+    fear_of_fire = 0, fear_of_player = 0, thirst = 0, stamina = 600, activity = "any",
+    resist = { heat = 0.8, impact = 0.3, smoke = 1 }, color = { 0.4, 0.38, 0.36 }, density = 0, habitat = {},
+    growth = 0, harm = { "impact", 18 }, strike = "slam", regrows = 4, colours = { fire = 0.8, water = -0.6 },
+    weakness = "water",
+  },
+  {
+    id = "ashen_acolyte", ashen = true, hostile = true, sprite = "acolyte", name = "Ashen acolyte", length = 1.7,
+    mass = 65, walk = 1.4, run = 4.5, diet = "omnivore", sight = 90, hearing = 100, smell = 0, health = 60,
+    aggression = 1, fear_of_fire = 0.2, fear_of_player = 0, thirst = 0, stamina = 120, activity = "any",
+    range = 18, flee_below = 0.3, color = { 0.22, 0.2, 0.24 }, density = 0, habitat = {}, growth = 0,
+    harm = { "heat", 8 }, strike = "bolt", mana = "fire", colours = { fire = 0.5, earth = -0.5 }, weakness = "earth",
+  },
+  {
+    id = "smoke_wraith", ashen = true, hostile = true, sprite = "wraith", name = "Smoke wraith", length = 1.6,
+    mass = 5, walk = 4, run = 13, flies = true, cruise = 6, reach_air = true, diet = "carnivore", sight = 140,
+    hearing = 120, smell = 0, health = 35, aggression = 1, fear_of_fire = 0, fear_of_player = 0, thirst = 0,
+    stamina = 400, activity = "any", resist = { impact = 0.7, smoke = 1, heat = 0.5 }, color = { 0.5, 0.49, 0.5 },
+    density = 0, habitat = {}, growth = 0, harm = { "magic", 4 }, strike = "veil",
+    colours = { fire = 0.6, storm = -0.8 }, weakness = "storm",
+  },
+  {
+    id = "blighted_wolf", ashen = true, hostile = true, blight = true, name = "Blighted wolf", length = 1.4, mass = 40,
+    walk = 1.8, run = 10, diet = "carnivore", pack = true, sight = 90, hearing = 150, smell = 300, health = 60,
+    aggression = 1, fear_of_fire = 0.5, fear_of_player = 0, thirst = 0, stamina = 150, activity = "any",
+    resist = { cold = 0.6 }, color = { 0.36, 0.38, 0.3 }, density = 0, habitat = {}, growth = 0, group = { 2, 4 },
+    harm = { "poison", 7 }, strike = "bite", colours = { life = -0.8 }, weakness = "life",
+  },
+  {
+    id = "blighted_boar", ashen = true, hostile = true, blight = true, name = "Blighted boar", length = 1.5,
+    mass = 90, walk = 1.3, run = 9, diet = "omnivore", sight = 40, hearing = 120, smell = 250, health = 90,
+    aggression = 1, fear_of_fire = 0.5, fear_of_player = 0, thirst = 0, stamina = 60, activity = "any",
+    resist = { impact = 0.2 }, color = { 0.3, 0.29, 0.22 }, density = 0, habitat = {}, growth = 0,
+    harm = { "poison", 9 }, strike = "bite", colours = { life = -0.8 }, weakness = "life",
+  },
+  {
+    id = "raider", ashen = true, hostile = true, sprite = "raider", name = "Raider", length = 1.7, mass = 70, walk = 1.4,
+    run = 6, diet = "omnivore", sight = 100, hearing = 120, smell = 0, health = 70, aggression = 1,
+    fear_of_fire = 0.4, fear_of_player = 0, thirst = 0, stamina = 90, activity = "any", range = 16,
+    color = { 0.45, 0.35, 0.27 }, density = 0, habitat = {}, growth = 0, group = { 3, 5 },
+    harm = { "impact", 7 }, strike = "throw", yield_below = 0.3, colours = {}, weakness = "storm",
   },
 }

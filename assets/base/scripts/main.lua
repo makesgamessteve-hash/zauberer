@@ -54,6 +54,8 @@ local prologue = require("story.prologue")
 local coopplay = require("coop.play")
 local saga = require("story.saga")
 local goals = require("story.goals")
+local enemies = require("life.enemies")
+local outposts = require("story.outposts")
 local weave = require("coop.weave")
 local text = require("ui.text")
 local settings = require("ui.settings")
@@ -133,6 +135,9 @@ local function setup_flight()
     fauna.clear(game.fauna)
   end
   game.fauna = fauna.new(pos, heading)
+  for id in pairs(game.enemies and game.enemies.list or {}) do sim.remove_creature(id) end
+  game.enemies = enemies.load(back and back.enemies) -- (the Ashen's creatures: life.enemies)
+  game.outposts = outposts.new(back and back.outposts) -- (and their outposts in the March)
   -- The land's populations and what was taken from its plants: from the save,
   -- kept when flying on in the same world, new in a new one.
   local world_id = tostring((world.info() or {}).seed or ("noise " .. engine.info().seed))
@@ -222,6 +227,8 @@ function game.save()
     home = game.home_place and home.snapshot(game.home_place),
     world_places = game.world_places and placeplay.snapshot(game.world_places),
     story = game.story and prologue.snapshot(game.story), saga = game.saga and saga.snapshot(game.saga),
+    enemies = game.enemies and enemies.snapshot(game.enemies),
+    outposts = game.outposts and outposts.snapshot(game.outposts),
     together = game.together and coopplay.snapshot(game.together), known = game.known and (function()
       local list = {}
       for id in pairs(game.known) do list[#list + 1] = id end
@@ -279,6 +286,7 @@ engine.on("init", function()
   assets.room = render.model("models/room.glb")
   assets.mote = render.sprite("sprites/mote.lua")
   assets.flame = render.sprite("sprites/flame.lua")
+  assets.ashen = render.sprite("sprites/ashen.lua") -- (the Ashen's creatures: life.enemies)
   assets.person = render.sprite("sprites/person.lua")
   assets.shadow = render.model("models/shadow.glb") -- (the blob shadow under the carpet, people and creatures)
   for _, kind in ipairs({ "bee", "mosquito", "firefly", "butterfly" }) do
@@ -975,7 +983,14 @@ local function flight_tick(dt)
   local visibility, presence = cloak.seen(k, { flying = w == nil and c.pos.alt - world.ground_height(c.pos) > 3,
     speed = w and math.abs(w.speed) or c.speed, silent = condition.has(game.condition, "silent") })
   local creature_events = fauna.tick(game.fauna, dt, me, w ~= nil, { visibility = visibility, presence = presence })
+  effects.enemies = game.enemies
+  for _, line in ipairs(enemies.tick(game.enemies, dt, me)) do pack.say(game.pack, line) end
   for _, ev in ipairs(creature_events) do
+    local struck = ev.kind == "attacked" and enemies.strike(game.enemies, ev)
+    if struck then -- (a strike of one of the Ashen's creatures: its own harm; throwers and wraiths reach the carpet)
+      ev.harm, ev.amount, ev.strike = struck.harm, struck.amount, struck.strike
+      ev.reach = struck.strike == "throw" or struck.strike == "bolt" or struck.strike == "veil"
+    end
     if ev.kind == "died" and ev.magical and ev.mana and (ev.motes or 0) > 0 then
       motes.release(game.motes, ev.pos, ev.mana, ev.motes, 8)
     end
@@ -1342,6 +1357,11 @@ local function flight_tick(dt)
         game.saga.mapped = true -- (the March places known, on the map)
         for _, pl in ipairs(goals.known(game.saga)) do worldmap.know(game.worldmap, game.home.pos, pl.name, pl.pos) end
       end
+      -- The Ashen's outposts: garrisons come and go, cleared ones stay cleared, raids come.
+      for _, n in ipairs(outposts.tick(game.outposts, { M = game.saga.M, E = game.enemies, heirs = { me }, now = now })) do
+        pack.say(game.pack, n.text)
+        if n.text:find("cleared", 1, true) then game.autosave("outpost") end
+      end
       if game.saga.ending and not game.saga.ending_seen then game.show_ending() end
       if #done > 0 then game.autosave("story") end
     end
@@ -1517,6 +1537,10 @@ local function hud_source(lines)
   if src.prompt then src.prompt.key, src.prompt.binding = control_of("mount") end
   -- Danger near.
   src.danger = fauna.hunter_near(me, hudui.DANGER_RADIUS) -- (reading only: the HUD never wakes the simulation)
+  src.foe = game.enemies and enemies.foe(game.enemies, me, function(species)
+    return codex.level(game.codex, "animal:" .. species) >= codex.STUDIED
+  end)
+  src.veil = game.enemies and enemies.veiled(game.enemies) or nil
   -- The news (toasts) and the lasting status lines.
   local function from(list, skip)
     local out = {}
@@ -1810,6 +1834,8 @@ local function flight_frame()
     end
   end
   placeplay.draw(game.world_places, game.walker and game.walker.pos or c.pos, assets.person, assets.shadow)
+  if game.enemies then enemies.draw(game.enemies, game.walker and game.walker.pos or c.pos, assets.ashen, world.time().time,
+    assets.shadow) end
   if game.story and game.story.azhdar and game.story.beat == "arrival" then -- the Ash Weaver on his dark carpet
     render.draw_model(assets.carpet, { position = world.to_local(game.story.azhdar), rotation = { 0, 45, 0 },
       scale = 1.2 })
