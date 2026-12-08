@@ -518,3 +518,15 @@ Built as planned, with these differences:
 - **The quest markers option** was not needed: the compass always marks the first goal.
 - **Landmarks** are a river, a ridge (100 m above both ends) or a lake on the way. They are tested in a created world (the water scenario), since the noise world has no rivers.
 - **The bot follows only the goal line.** Two of three runs went through the whole March; after the Circle the goal is the ritual, which has no place yet (M8). Runs: [2026-12-07-goal-runs.md](../../playtests/2026-12-07-goal-runs.md).
+
+### M3 `add-ashen-enemies` (2026-12-08)
+
+Built as planned, with these differences:
+
+- **No separate glow sheet.** The glowing parts of the Ashen's sprites (hound embers, golem cracks, acolyte eyes) are drawn unshaded and unedged at their full palette colour in the one sheet, `sprites/ashen.png`. The renderer has no emissive pass for sprites, and a second sheet would only have doubled the draw calls.
+- **Drops come with M4.** A beaten creature leaves a heap of ash; what it drops is treasure, so it comes with `add-treasure`.
+- **The outpost scenario** clears a garrison with fire or water bolts, whichever the garrison is weaker to, then saves, loads and checks that the outpost stays cleared.
+- **Up to 24 creatures are drawn**, the nearest within 250 m, with shadows within 60 m. Perf: 0.22 ms per creature tick with five kinds (budget 0.5 ms).
+- **The flaky `living_things` check** (sick from swamp water, a chance with each drink) now drinks up to 8 times, not 4.
+
+Gates: coverage C 97.41%, Lua 98.11%; ASan 63/63; web builds; web-node 60/60; Playwright 18/18.

@@ -20,4 +20,4 @@
 - [x] 4.1 C unit test (`test_creatures`: the Ashen's creatures); creature budget with hostile and ranged kinds
 - [x] 4.2 `tests/lua/test_enemies.lua`, codex and German tests
 - [x] 4.3 Scenario `ashen_outpost`; rendered `ashen_view`; sprite-sheet tool test
-- [ ] 4.4 Fast gate; milestone gates; gh-pages
+- [x] 4.4 Fast gate; milestone gates; gh-pages

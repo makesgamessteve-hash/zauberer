@@ -1,7 +1,7 @@
 # ashen-march Specification
 
 ## Purpose
-TBD - created by archiving change add-ashen-march. Update Purpose after archive.
+The Ashen March: the story region laid out from the home, with its hubs, set pieces, Circle sites, the Storm's Edge and the citadel, and the key goals that chain them.
 
 ## Requirements
 
