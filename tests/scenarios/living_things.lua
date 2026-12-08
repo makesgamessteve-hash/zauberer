@@ -474,7 +474,7 @@ fetch_water(1)
 expect(pack.count(game.pack, "swamp_water") == 4, "swamp water from the estuary")
 -- The mage drinks their fill, in the morning (before the mosquitoes are out).
 local fell_ill = false
-for round = 1, 4 do
+for round = 1, 8 do -- (a chance with each drink: enough rounds that it comes)
   if round > 1 then
     expect(live_until(world.time().time + 2 * HOUR), "alive in the estuary")
     fetch_water(1)
