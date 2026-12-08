@@ -523,7 +523,7 @@ Built as planned, with these differences:
 
 Built as planned, with these differences:
 
-- **No separate glow sheet.** The glowing parts of the Ashen's sprites (hound embers, golem cracks, acolyte eyes) are drawn unshaded and unedged at their full palette colour in the one sheet, `sprites/ashen.png`. The renderer has no emissive pass for sprites, and a second sheet would only have doubled the draw calls.
+- **No separate glow sheet.** The glowing parts of the Ashen's sprites (hound embers, golem cracks, acolyte eyes) are drawn unshaded and unedged at their full palette colour in the one sheet, `sprites/ashen.png`. An emissive glow sheet would have meant a second sprite drawn over each creature and kept in step with its frame; that doubles the draw calls for a small gain.
 - **Drops come with M4.** A beaten creature leaves a heap of ash; what it drops is treasure, so it comes with `add-treasure`.
 - **The outpost scenario** clears a garrison with fire or water bolts, whichever the garrison is weaker to, then saves, loads and checks that the outpost stays cleared.
 - **Up to 24 creatures are drawn**, the nearest within 250 m, with shadows within 60 m. Perf: 0.22 ms per creature tick with five kinds (budget 0.5 ms).
