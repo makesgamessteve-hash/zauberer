@@ -43,6 +43,7 @@ typedef enum zb_action {
   ZB_ACT_FEED,        /* eat a kill */
   ZB_ACT_ALERT,       /* stand and watch a danger far off */
   ZB_ACT_FOLLOW,      /* keep near the player it is bound to */
+  ZB_ACT_YIELD,       /* stand and give up the fight (a raider who yields) */
   ZB_ACTIONS
 } zb_action;
 
@@ -91,6 +92,12 @@ typedef struct zb_animal {
   double stamina;             /* seconds it can run before it is spent (0: 50) */
   char eats[ZB_PREY_MAX][32]; /* ids of the species it hunts */
   int eats_count;
+  /* The Ashen's creatures (and other foes of the player): */
+  bool hostile;      /* hunts the player whatever its hunger or diet */
+  double range;      /* metres it strikes the player from, keeping that far (0: up close) */
+  double flee_below; /* share of its full health under which it flees the player (0: never) */
+  bool reach_air;    /* a flier that hunts the player on the carpet too, at the player's height */
+  bool drawn_apart;  /* drawn by the scripts (a sprite), not by the creature view */
 } zb_animal;
 
 typedef struct zb_creature_state {
@@ -106,6 +113,8 @@ typedef struct zb_creature_state {
   uint32_t target;    /* the creature it hunts or eats, 0 for none */
   double eaten;       /* of a carcass: 0 .. 1 eaten by predators */
   double bond;        /* metres it keeps from the player it is bound to (0: free) */
+  double strength;    /* its full health (and harm) against its species' (1: as the species) */
+  bool yielded;       /* it has given up the fight */
 } zb_creature_state;
 
 typedef enum zb_creature_event_kind { ZB_CREATURE_DIED, ZB_CREATURE_FLED, ZB_CREATURE_ATTACKED } zb_creature_event_kind;
@@ -166,6 +175,12 @@ int zb_creatures_spare_player(zb_creatures *c, double radius, double seconds);
 typedef enum zb_stimulus_kind { ZB_STIMULUS_NOISE, ZB_STIMULUS_LIGHT, ZB_STIMULUS_THREAT } zb_stimulus_kind;
 void zb_creatures_stimulus(zb_creatures *c, zb_stimulus_kind kind, const zb_planet_pos *pos, double strength,
                            double seconds);
+/* Makes a creature stronger or weaker: its full health becomes the species'
+ * times strength (0.1 .. 10), and it is healed to it. False when there is no
+ * such creature. */
+bool zb_creatures_set_strength(zb_creatures *c, uint32_t id, double strength);
+/* A creature yields (stands, hunts and flees no more) or fights again. */
+bool zb_creatures_yield(zb_creatures *c, uint32_t id, bool yielded);
 /* Hurts (amount > 0) or heals (amount < 0) a creature; returns whether it lives. */
 bool zb_creatures_hurt(zb_creatures *c, uint32_t id, zb_harm harm, double amount);
 /* Sets a creature's needs, 0 .. 1 (a negative value leaves one as it is):

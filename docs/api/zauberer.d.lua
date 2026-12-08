@@ -1494,6 +1494,12 @@ function sim.set_needs(id, needs) end
 ---@param seen? PlayerSeen
 function sim.set_player(pos, on_foot, seen) end
 
+---Makes a creature stronger or weaker: its full health becomes its species' times strength (0.1 .. 10) and it is healed to it. Returns whether the creature exists (and the strength was in range).
+---@param id integer
+---@param strength number
+---@return boolean
+function sim.set_strength(id, strength) end
+
 ---Sets the weather the simulations see, instead of the world's own, until sim.natural_weather(): for tests, spells and story moments. Fields left out keep their current values.
 ---@param weather Weather
 function sim.set_weather(weather) end
@@ -1556,6 +1562,12 @@ function sim.weather() end
 ---@param pos PlanetPos
 ---@return Wind
 function sim.wind_at(pos) end
+
+---A creature gives up the fight (true, the default: it stands and kneels, hunting and fleeing no more) or fights again (false). Returns whether the creature exists.
+---@param id integer
+---@param yielded? boolean
+---@return boolean
+function sim.yield_creature(id, yielded) end
 
 ---Id of the package whose script is running (package environments only).
 ---@type string

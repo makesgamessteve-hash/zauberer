@@ -23,6 +23,9 @@ health.REACH = 3          -- metres above the ground within which ground harms r
 health.SHELTER = 1.5      -- metres below the ground beyond which the surface's fire and smoke do not reach
 health.SAFE = 30          -- metres from fire and hunters a defeated player gets up
 
+-- What the player is told of a strike, by what it is.
+local STRUCK = { bite = "Bitten!", embers = "Burnt by embers!", slam = "Struck by a fist of ash!",
+  bolt = "Struck by a spell!", veil = "Smoke fills your eyes!", throw = "Hit by a thrown blade!" }
 local HARMS = { heat = true, impact = true, cold = true, poison = true, smoke = true, magic = true }
 -- Which ward turns which harm aside.
 health.WARD_OF = { heat = "fire", impact = "earth", cold = "water", smoke = "storm" }
@@ -163,8 +166,13 @@ function health.tick(h, dt, ctx)
     health.hurt(h, "impact", (ctx.landing - health.FALL_SAFE) * health.FALL_HARM, wards)
   end
   for _, ev in ipairs(ctx.events or {}) do
-    if ev.kind == "attacked" and ctx.on_foot then
-      if health.hurt(h, "impact", health.BITE, wards) > 0 then say(h, "Bitten!") end
+    -- A bite (on foot), or a strike of one of the Ashen's creatures: its own
+    -- harm and how hard (ev.harm, ev.amount), and a thrower, a caster or a
+    -- wraith reaches the carpet too (ev.reach).
+    if ev.kind == "attacked" and (ctx.on_foot or ev.reach) then
+      if health.hurt(h, ev.harm or "impact", ev.amount or health.BITE, wards) > 0 then
+        say(h, STRUCK[ev.strike or "bite"] or "Bitten!")
+      end
     end
   end
   for _, ev in ipairs(ctx.heard or {}) do

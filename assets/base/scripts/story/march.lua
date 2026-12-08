@@ -325,6 +325,10 @@ function march.install(M, db, grid)
         local c = D.circle[hub.circle]
         settle, site = c.settlement, c.site
       end
+      if pl.role == "outpost" then -- (a burnt watchtower, an ash kiln or a raider camp: story.outposts)
+        local outposts = require("story.outposts")
+        settle = outposts.KINDS[outposts.kind_of(pl)].settlement
+      end
       local name = name_of(db, culture, pl)
       local base = { name = name, pos = world.move(pl.pos, 0, 0, 0, 0), cell = cell.id, story = pl.tag }
       if settle then
@@ -333,7 +337,7 @@ function march.install(M, db, grid)
         base.realm = db.cell_realm[cell.id] or (anarvan and anarvan.realm)
         base.buildings = (tpl and tpl.buildings) or (pl.role == "circle" and D.circle[hub.circle].buildings)
           or R.buildings or 6
-        base.population = (tpl and tpl.population) or base.buildings * 5
+        base.population = (tpl and tpl.population) or R.population or base.buildings * 5
         base.prosperity, base.founded = 0.4, db.year - 30 - rng.new(db.seed or 0, pl.tag):int(0, 200)
         base.template = tpl and hub.template or nil
         rec = history.add(db, "settlement", base)

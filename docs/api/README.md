@@ -932,6 +932,10 @@ Sets a creature's needs, each 0 .. 1 and left as it is when omitted: { hunger = 
 
 Where the player is for the creatures (nil: nowhere), whether on foot, and how they perceive the player (fields left out are 1).
 
+### `sim.set_strength(id: integer, strength: number): boolean`
+
+Makes a creature stronger or weaker: its full health becomes its species' times strength (0.1 .. 10) and it is healed to it. Returns whether the creature exists (and the strength was in range).
+
 ### `sim.set_weather(weather: Weather)`
 
 Sets the weather the simulations see, instead of the world's own, until sim.natural_weather(): for tests, spells and story moments. Fields left out keep their current values.
@@ -979,6 +983,10 @@ The weather the simulations see now, with natural (the world's own, not one the 
 ### `sim.wind_at(pos: PlanetPos): Wind`
 
 The local wind at a place: the weather's wind shaped by the ground (the weather's wind outside the active tier).
+
+### `sim.yield_creature(id: integer, yielded?: boolean): boolean`
+
+A creature gives up the fight (true, the default: it stands and kneels, hunting and fleeing no more) or fights again (false). Returns whether the creature exists.
 
 ## Types
 

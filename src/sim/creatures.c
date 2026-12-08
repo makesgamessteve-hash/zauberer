@@ -62,7 +62,9 @@ typedef struct creature {
   zb_planet_pos goal, threat, water;
   bool has_goal, has_threat, has_water, has_flock, fled_told;
   bool alive, frozen;
-  double bond; /* bound to the player: the distance it keeps (0: free) */
+  double bond;     /* bound to the player: the distance it keeps (0: free) */
+  double strength; /* full health against the species' */
+  bool yielded;
 } creature;
 
 typedef struct stimulus {
@@ -240,6 +242,7 @@ uint32_t zb_creatures_spawn(zb_creatures *c, int species, const zb_planet_pos *p
   cr.pos.alt = height_for(c, s, pos);
   cr.heading = rnd(c) * 2.0 * ZB_DPI - ZB_DPI;
   cr.health = s->health;
+  cr.strength = 1.0;
   cr.hunger = 0.3 + 0.3 * rnd(c);
   cr.energy = 1.0;
   cr.decide_in = rnd(c) / ZB_CREATURE_DECIDE_HZ; /* staggered */
@@ -348,7 +351,8 @@ static void harm_by(zb_creatures *c, creature *cr, zb_harm h, double amount, uin
     amount *= 1.0 - (s->resist[h] < 1.0 ? s->resist[h] : 1.0);
   }
   cr->health -= amount;
-  cr->health = cr->health > s->health ? s->health : cr->health;
+  double full = s->health * cr->strength;
+  cr->health = cr->health > full ? full : cr->health;
   if (cr->health <= 0.0) {
     cr->health = 0.0;
     cr->alive = false;
@@ -370,6 +374,28 @@ bool zb_creatures_hurt(zb_creatures *c, uint32_t id, zb_harm h, double amount) {
     cr->fear = cr->fear > 0.8 ? cr->fear : 0.8;
   }
   return cr->alive;
+}
+
+bool zb_creatures_set_strength(zb_creatures *c, uint32_t id, double strength) {
+  int i = find(c, id);
+  if (i < 0 || !(strength >= 0.1 && strength <= 10.0)) {
+    return false;
+  }
+  creature *cr = C(c, i);
+  cr->strength = strength;
+  if (cr->alive) {
+    cr->health = c->species[cr->species].health * strength;
+  }
+  return true;
+}
+
+bool zb_creatures_yield(zb_creatures *c, uint32_t id, bool yielded) {
+  int i = find(c, id);
+  if (i < 0) {
+    return false;
+  }
+  C(c, i)->yielded = yielded;
+  return true;
 }
 
 static double unit(double v) { return v > 1.0 ? 1.0 : v; }
@@ -605,6 +631,12 @@ static void decide(zb_creatures *c, creature *cr) {
   senses se;
   sense(c, cr, &se);
   cr->sees_player = se.player;
+  if (cr->yielded) { /* it stands where it gave up */
+    cr->action = ZB_ACT_YIELD;
+    cr->target = 0;
+    cr->fear = 0.0;
+    return;
+  }
   double sight = s->sight * (0.3 + 0.7 * se.light), notice = s->hearing * EARSHOT;
   neighbours nb;
   look_around(c, cr, sight > notice ? sight : notice, &nb);
@@ -636,6 +668,13 @@ static void decide(zb_creatures *c, creature *cr) {
       cr->has_threat = true;
     }
   }
+  /* Hurt badly, a foe that keeps its life flees the player. */
+  if (s->flee_below > 0.0 && cr->bond <= 0.0 && c->has_player &&
+      cr->health < s->flee_below * s->health * cr->strength) {
+    fear = 1.0;
+    cr->threat = c->player;
+    cr->has_threat = true;
+  }
   if (se.threat && 0.9 > fear) {
     fear = 0.9;
     cr->threat = se.threat_at;
@@ -661,9 +700,12 @@ static void decide(zb_creatures *c, creature *cr) {
   }
   double score[ZB_ACTIONS];
   score[ZB_ACT_FLEE] = cr->fear * 1.2;
-  double hunt_player = eats_meat && se.player >= 0.0 && cr->bond <= 0.0 && c->time >= cr->spare_until
-                           ? s->aggression * (0.4 + cr->hunger) * (c->on_foot ? 1.0 : 0.1) * calm
-                           : 0.0;
+  bool reaches = c->on_foot || s->reach_air || s->range > 0.0; /* (most cannot reach a carpet up high) */
+  bool may_hunt = se.player >= 0.0 && cr->bond <= 0.0 && c->time >= cr->spare_until;
+  double hunt_player = !may_hunt    ? 0.0
+                       : s->hostile ? s->aggression * (reaches ? 1.0 : 0.1) * calm
+                       : eats_meat  ? s->aggression * (0.4 + cr->hunger) * (c->on_foot ? 1.0 : 0.1) * calm
+                                    : 0.0;
   bool chasing = cr->action == ZB_ACT_HUNT && cr->target; /* a chase goes on until the hunter is spent */
   double hunt_prey =
       nb.prey >= 0 && cr->energy > (chasing ? GIVE_UP : GIVE_UP * 2.0) ? (0.2 + cr->hunger * 0.9) * calm : 0.0;
@@ -678,6 +720,7 @@ static void decide(zb_creatures *c, creature *cr) {
   score[ZB_ACT_WANDER] = 0.25;
   score[ZB_ACT_FOLLOW] =
       cr->bond > 0.0 && c->has_player && dist(c, &cr->pos, &c->player) > cr->bond ? 0.9 : 0.0; /* (to the player) */
+  score[ZB_ACT_YIELD] = 0.0;       /* (only by the scripts' word) */
   score[cr->action] += COMMITMENT; /* no dithering between two close choices */
   zb_action best = ZB_ACT_WANDER;
   for (int a = 0; a < ZB_ACTIONS; ++a) {
@@ -764,9 +807,15 @@ static void move(zb_creatures *c, creature *cr, double dt) {
       } else if (!cr->target) { /* the player */
         want = run;
         toward = c->has_player ? bearing(c, &cr->pos, &c->player) : cr->heading;
-        if (c->has_player && c->on_foot && dist(c, &cr->pos, &c->player) < ATTACK_RANGE && cr->attack_cool <= 0.0) {
+        double d = c->has_player ? dist(c, &cr->pos, &c->player) : 1e9;
+        if (s->range > 0.0 && d < s->range * 0.8) { /* a thrower or a caster keeps its distance */
+          want = d < s->range * 0.4 ? s->walk : 0.0;
+          toward = d < s->range * 0.4 ? bearing(c, &c->player, &cr->pos) : toward;
+        }
+        bool reaches = c->on_foot || s->reach_air || s->range > 0.0;
+        if (c->has_player && reaches && d < (s->range > 0.0 ? s->range : ATTACK_RANGE) && cr->attack_cool <= 0.0) {
           event(c, ZB_CREATURE_ATTACKED, cr, ZB_HARM_IMPACT);
-          cr->attack_cool = ATTACK_COOL;
+          cr->attack_cool = s->range > 0.0 ? ATTACK_COOL * 2.0 : ATTACK_COOL;
         }
       }
       break;
@@ -832,6 +881,10 @@ static void move(zb_creatures *c, creature *cr, double dt) {
     return;
   }
   float h = height_for(c, s, &next);
+  if (s->flies && s->reach_air && cr->action == ZB_ACT_HUNT && !cr->target && c->has_player) {
+    float low = h - (float)s->cruise + 2.0f; /* after the player, up or down: never into the ground */
+    h = c->player.alt > low ? c->player.alt : low;
+  }
   next.alt = s->flies ? cr->pos.alt + (float)((h - cr->pos.alt) * (dt * 2.0 > 1.0 ? 1.0 : dt * 2.0)) : h;
   cr->pos = next;
   cr->heading = heading;
@@ -1016,6 +1069,8 @@ static void state_of(const creature *cr, zb_creature_state *out) {
   out->frozen = cr->frozen;
   out->sees_player = cr->sees_player;
   out->bond = cr->bond;
+  out->strength = cr->strength;
+  out->yielded = cr->yielded;
   out->thirst = cr->thirst;
   out->target = cr->target;
   out->eaten = cr->eaten;
@@ -1072,6 +1127,7 @@ uint64_t zb_creatures_hash(const zb_creatures *c) {
     h = zb_hash64(&cr->pos, sizeof cr->pos, h);
     h = zb_hash64(&cr->heading, sizeof cr->heading, h);
     h = zb_hash64(&cr->health, sizeof cr->health, h);
+    h = zb_hash64(&cr->strength, sizeof cr->strength, h);
     h = zb_hash64(&cr->action, sizeof cr->action, h);
   }
   return h;
@@ -1086,8 +1142,8 @@ void zb_creatures_each(const zb_creatures *c, zb_creature_fn fn, void *ctx) {
 }
 
 const char *zb_action_name(zb_action a) {
-  static const char *names[ZB_ACTIONS] = {"wander",      "graze", "rest", "flee",  "hunt",
-                                          "investigate", "drink", "feed", "alert", "follow"};
+  static const char *names[ZB_ACTIONS] = {"wander", "graze", "rest",  "flee",   "hunt", "investigate",
+                                          "drink",  "feed",  "alert", "follow", "yield"};
   return a >= 0 && a < ZB_ACTIONS ? names[a] : "?";
 }
 

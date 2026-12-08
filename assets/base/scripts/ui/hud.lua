@@ -122,6 +122,8 @@ function hud.gather(h, src, now)
       icon = t.icon, alpha = math.min(1, hud.TOAST_LIFE - (now - t.born)) }
   end
   s.mods = src.mods or {}
+  -- The foe in front (the nearest of the Ashen's creatures) and a wraith's veil.
+  s.foe, s.veil = src.foe, src.veil
   -- Events and danger decide the calm HUD (a goal's distance changing is no event).
   local goal = s.objective and (s.objective.id or s.objective.title) or ""
   local sig = table.concat({ s.prompt and s.prompt.verb or "", #s.vitals.needs, goal,
@@ -130,7 +132,7 @@ function hud.gather(h, src, now)
     h.sig = sig
     h.last_event = now
   end
-  s.danger = src.danger or (src.hp and src.hp_max and src.hp < 0.3 * src.hp_max) or false
+  s.danger = src.danger or src.foe ~= nil or (src.hp and src.hp_max and src.hp < 0.3 * src.hp_max) or false
   h.calm = not s.danger and now - h.last_event > hud.CALM
   s.calm = h.calm
   h.state = s
@@ -300,6 +302,21 @@ local function draw_vitals(v, calm, alpha, bottom)
   end
 end
 
+-- The foe's line under the compass: its name, its health, and its weakness
+-- once it has been studied.
+local function draw_foe(f, w)
+  local text = i18n.t(f.name)
+  local weak = f.weakness and string.format(i18n.t("weak to %s"), i18n.t(f.weakness)) or nil
+  local width = math.max(120, kit.width(text) + (weak and kit.width(weak) + 16 or 0) + 70)
+  local x, y = math.floor((w - width) / 2), layout.safe().y + 20
+  kit.frame("thread", x, y, width, 15)
+  kit.text(text, x + 6, y + 5, C("cream"))
+  local bx = x + 10 + kit.width(text)
+  render.ui_rect(bx, y + 5, 50, 5, C("ink"))
+  render.ui_rect(bx + 1, y + 6, math.floor(48 * math.max(0, math.min(1, f.health))), 3, C("pomegranate"))
+  if weak then kit.text(weak, bx + 58, y + 5, f.weakness and kit.mana(f.weakness) or C("saffron")) end
+end
+
 local function draw_prompt(p, cy)
   local w, _ = layout.grid()
   local width = kit.width(p.key) + 6 + 4 + kit.width(i18n.t(p.verb))
@@ -322,6 +339,11 @@ function hud.draw(_, st)
     if #st.mods > 0 then draw_toasts({ { text = table.concat(st.mods, "  "), alpha = 1 } }, w, y) end
   end
   if st.gauge and not st.calm then draw_gauge(st.gauge, dim) end
+  if st.foe then draw_foe(st.foe, w) end
+  if st.veil then -- (a wraith's smoke before the eyes)
+    local s = layout.safe()
+    render.ui_rect(s.x - 40, s.y - 40, s.w + 80, s.h + 80, C("ink", 0.85))
+  end
   -- The bottom: the hands at the corners (where a rider's hands are), the mana ring on the left
   -- wrist, health above the left hand; the middle is left to the carpet's front edge.
   local s = layout.safe()

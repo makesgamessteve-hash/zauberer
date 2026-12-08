@@ -181,6 +181,26 @@ class InsectSpriteTest(unittest.TestCase):
         self.assertIn("frames = 112", lua)
 
 
+    def test_ashen_sprites(self):
+        # spec: art-generators: The Ashen's sprites
+        width, height, rows = read_png(BASE / "sprites" / "ashen.png")
+        self.assertEqual((width, height), (32 * 16, 48 * 7), "32 x 48 frames: 8 directions x 2 steps x 7 rows")
+        palette = {tuple(px[:3]) for px in read_png(BASE / "palettes" / "base.png")[2][0]}
+        opaque = {tuple(px[:3]) for row in rows for px in row if px[3] == 255}
+        self.assertTrue(opaque <= palette, "palette colours only: %s" % sorted(opaque - palette)[:3])
+        self.assertTrue(all(px[3] in (0, 255) for row in rows for px in row), "alpha is all or nothing")
+        for f in range(16 * 7):  # every frame has a figure
+            x0, y0 = (f % 16) * 32, (f // 16) * 48
+            self.assertTrue(any(rows[y][x][3] for y in range(y0, y0 + 48) for x in range(x0, x0 + 32)), f)
+        meta = lua_literal.parse_file(BASE / "sprites" / "ashen.lua")
+        self.assertEqual(meta["frames"], 112)
+        self.assertEqual(meta["rows"], ["hound", "golem", "acolyte", "wraith", "raider", "raider_kneeling", "heap"])
+        self.assertIn('"sprites/ashen.png"', (BASE / "credits.lua").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:  # the same again from the generator
+            subprocess.run([sys.executable, str(GEN_DIR / "gen_ashen.py"), tmp], check=True)
+            self.assertEqual((Path(tmp) / "ashen.png").read_bytes(), (BASE / "sprites" / "ashen.png").read_bytes())
+
+
     def test_sprites_are_palette_colours(self):
         # spec: art-generators: Palette-only sprites
         palette = set(read_png(BASE / "palettes" / "base.png")[2][0])

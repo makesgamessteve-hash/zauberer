@@ -127,6 +127,7 @@ function codex.danger(id)
       if it and (it.poison or 0) > 0 then return "its " .. it.name:lower() .. " are poisonous" end
     end
   elseif e.kind == "animal" then
+    if e.data.hostile then return "it hunts you on sight" end
     if (e.data.aggression or 0) >= 0.5 then return "it may attack" end
   else
     return e.data.danger
@@ -371,8 +372,29 @@ local function page_fungus(e, level, lines)
   end
 end
 
+-- One of the Ashen's creatures: where it comes from; once studied, the magic
+-- it fears and what it shrugs off (story redesign M3).
+local function page_ashen(e, level, lines)
+  local sp = e.data
+  lines[#lines + 1] = e.name .. ": one of the Ashen's creatures"
+  if level >= codex.OBSERVED then
+    lines[#lines + 1] = "Comes out of the Ashen's outposts, and hunts you"
+    if sp.group then lines[#lines + 1] = string.format("In groups of %.0f to %.0f", sp.group[1], sp.group[2]) end
+  end
+  if level >= codex.STUDIED then
+    if sp.weakness then lines[#lines + 1] = "Weak to " .. sp.weakness .. " magic" end
+    local off = {}
+    for colour, v in pairs(sp.colours or {}) do
+      if v > 0 then off[#off + 1] = colour end
+    end
+    table.sort(off)
+    if #off > 0 then lines[#lines + 1] = "Shrugs off " .. table.concat(off, " and ") .. " magic" end
+  end
+end
+
 local function page_animal(e, level, lines)
   local sp = e.data
+  if sp.ashen then return page_ashen(e, level, lines) end
   lines[#lines + 1] = e.name .. ": an animal"
   if level >= codex.OBSERVED then
     local where = habitats(sp.habitat)

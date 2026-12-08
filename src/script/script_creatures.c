@@ -60,6 +60,11 @@ static const char *const DIETS[ZB_DIETS] = {"herbivore", "carnivore", "omnivore"
  * @field thirst number? Thirst per second while about, 0 .. 0.1 (default 0.0015; 0: never drinks)
  * @field eats table? The species it hunts: { [id] = how hard (for the ecology) } (up to 8)
  * @field stamina number? Seconds it can run before it is spent (default 50)
+ * @field hostile boolean? Hunts the player whatever its hunger or diet (the Ashen's creatures)
+ * @field range number? Metres it strikes the player from, keeping that far (0 .. 60; default 0: up close)
+ * @field flee_below number? Share of its full health under which it flees the player (0 .. 1; default 0: never)
+ * @field reach_air boolean? A flier that hunts the player on the carpet too, at the player's height
+ * @field sprite string? Drawn by the scripts as this sprite, not by the creature view
  */
 static int s_define_species(lua_State *L) {
   luaL_checktype(L, 1, LUA_TTABLE);
@@ -132,6 +137,16 @@ static int s_define_species(lua_State *L) {
   if (a.thirst < 0.0 || a.thirst > 0.1) {
     return luaL_error(L, "species %s: thirst must be 0 .. 0.1", a.id);
   }
+  a.hostile = flag(L, 1, "hostile");
+  a.range = num(L, 1, "range", 0.0);
+  a.flee_below = num(L, 1, "flee_below", 0.0);
+  a.reach_air = flag(L, 1, "reach_air");
+  lua_getfield(L, 1, "sprite");
+  a.drawn_apart = lua_isstring(L, -1);
+  lua_pop(L, 1);
+  if (a.range < 0.0 || a.range > 60.0 || a.flee_below < 0.0 || a.flee_below > 1.0) {
+    return luaL_error(L, "species %s: range must be 0 .. 60 metres and flee_below 0 .. 1", a.id);
+  }
   lua_getfield(L, 1, "eats");
   if (lua_istable(L, -1)) {
     lua_pushnil(L);
@@ -187,7 +202,7 @@ static void set_number(lua_State *L, const char *name, double v) {
  * @field hunger number 0 .. 1
  * @field fear number 0 .. 1
  * @field energy number 0 .. 1
- * @field action string "wander", "graze", "rest", "flee", "hunt", "investigate", "drink", "feed" or "alert"
+ * @field action string "wander", "graze", "rest", "flee", "hunt", "investigate", "drink", "feed", "alert", "follow" or "yield"
  * @field alive boolean
  * @field frozen boolean Outside the active tier
  * @field sees_player number? Metres to the player when it perceives the player
@@ -195,6 +210,8 @@ static void set_number(lua_State *L, const char *name, double v) {
  * @field target integer? The creature it hunts or eats
  * @field eaten number Of a carcass: 0 .. 1 eaten by predators
  * @field bond number? Metres it keeps from the player it is bound to
+ * @field strength number Its full health against its species' (1: as the species)
+ * @field yielded boolean? It has given up the fight
  */
 static int s_creature(lua_State *L) {
   zb_creature_state st;
@@ -233,6 +250,32 @@ static int s_creature(lua_State *L) {
     lua_pushinteger(L, st.target);
     lua_setfield(L, -2, "target");
   }
+  set_number(L, "strength", st.strength);
+  if (st.yielded) {
+    lua_pushboolean(L, 1);
+    lua_setfield(L, -2, "yielded");
+  }
+  return 1;
+}
+
+/* @lua sim.set_strength(id: integer, strength: number): boolean
+ * Makes a creature stronger or weaker: its full health becomes its species'
+ * times strength (0.1 .. 10) and it is healed to it. Returns whether the
+ * creature exists (and the strength was in range).
+ */
+static int s_set_strength(lua_State *L) {
+  lua_pushboolean(L, zb_creatures_set_strength(CR(L), (uint32_t)luaL_checkinteger(L, 1), luaL_checknumber(L, 2)));
+  return 1;
+}
+
+/* @lua sim.yield_creature(id: integer, yielded?: boolean): boolean
+ * A creature gives up the fight (true, the default: it stands and kneels,
+ * hunting and fleeing no more) or fights again (false). Returns whether the
+ * creature exists.
+ */
+static int s_yield_creature(lua_State *L) {
+  bool yielded = lua_isnone(L, 2) || lua_toboolean(L, 2);
+  lua_pushboolean(L, zb_creatures_yield(CR(L), (uint32_t)luaL_checkinteger(L, 1), yielded));
   return 1;
 }
 
@@ -468,6 +511,8 @@ void zb_script_open_creatures(zb_script *s) {
                                  {"creature_events", s_creature_events},
                                  {"creature_stats", s_creature_stats},
                                  {"remove_creature", s_remove_creature},
+                                 {"set_strength", s_set_strength},
+                                 {"yield_creature", s_yield_creature},
                                  {"set_needs", s_set_needs},
                                  {NULL, NULL}};
   lua_getglobal(s->L, "sim");

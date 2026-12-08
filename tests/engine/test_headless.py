@@ -410,6 +410,9 @@ class ScenarioTests(EngineTestCase):
     def test_march(self):
         self.assert_ok(self.scenario("march"))
 
+    def test_ashen_outpost(self):
+        self.assert_ok(self.scenario("ashen_outpost"))
+
     def test_menu(self):
         self.assert_ok(self.scenario("menu"))
 

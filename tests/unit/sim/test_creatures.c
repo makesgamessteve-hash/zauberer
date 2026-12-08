@@ -701,6 +701,117 @@ static void test_deterministic(void) {
   zb_creatures_destroy(NULL);
 }
 
+/* The scene's wolf made one of the Ashen's: hostile to the player whatever its hunger. */
+static zb_animal ashen(const scene *s) {
+  zb_animal a = *zb_creatures_species(s->cr, s->wolf);
+  a.hostile = true;
+  a.fear_of_player = 0.0;
+  a.fear_of_fire = 0.0;
+  return a;
+}
+
+/* Hunts the player and counts the attacks in the seconds given. */
+static int attacks_in(scene *s, double seconds) {
+  int attacks = 0;
+  zb_creature_event ev[16];
+  for (double t = 0.0; t < seconds; t += 0.5) {
+    run(s, 0.5);
+    int n = zb_creatures_events(s->cr, ev, 16);
+    for (int i = 0; i < n; ++i) {
+      attacks += ev[i].kind == ZB_CREATURE_ATTACKED ? 1 : 0;
+    }
+  }
+  return attacks;
+}
+
+/* spec: creatures: The Ashen's creatures */
+/* spec: creatures: Keeping a distance, fleeing, yielding */
+static void test_ashen(void) {
+  scene s;
+  scene_open(&s, MEADOW);
+  /* A hostile beast hunts the player though it is not hungry, and grows strong. */
+  zb_animal hound = ashen(&s);
+  TEST_ASSERT_EQUAL_INT(s.wolf, zb_creatures_define(s.cr, &hound));
+  zb_planet_pos mage = at(&s, 128.0f, 128.0f);
+  uint32_t h = spawn_at(&s, s.wolf, 128.0f, 100.0f);
+  TEST_ASSERT_TRUE(zb_creatures_set_needs(s.cr, h, 0.0, 0.0, 1.0));
+  TEST_ASSERT_TRUE(zb_creatures_set_strength(s.cr, h, 2.0));
+  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 100.0, state(&s, h).health); /* twice its health, at full */
+  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 2.0, state(&s, h).strength);
+  TEST_ASSERT_FALSE(zb_creatures_set_strength(s.cr, h, 0.0));
+  TEST_ASSERT_FALSE(zb_creatures_set_strength(s.cr, h, 11.0));
+  TEST_ASSERT_FALSE(zb_creatures_set_strength(s.cr, 999, 1.0));
+  zb_creatures_hurt(s.cr, h, ZB_HARM_MAGIC, 30.0);
+  zb_creatures_hurt(s.cr, h, ZB_HARM_MAGIC, -500.0);
+  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 100.0, state(&s, h).health); /* healed to its own full health */
+  run(&s, 6.0);                                                /* (the pain passes) */
+  zb_creatures_set_player(s.cr, &mage, true);
+  run(&s, 1.0);
+  TEST_ASSERT_EQUAL_STRING("hunt", zb_action_name(state(&s, h).action));
+  TEST_ASSERT_TRUE_MESSAGE(attacks_in(&s, 10.0) > 0, "it reached the mage");
+  /* Yielded, it stands and does nothing; let go, it hunts again. */
+  TEST_ASSERT_TRUE(zb_creatures_yield(s.cr, h, true));
+  TEST_ASSERT_FALSE(zb_creatures_yield(s.cr, 999, true));
+  run(&s, 1.0);
+  TEST_ASSERT_EQUAL_STRING("yield", zb_action_name(state(&s, h).action));
+  TEST_ASSERT_TRUE(state(&s, h).yielded);
+  TEST_ASSERT_EQUAL_INT(0, attacks_in(&s, 3.0));
+  zb_creatures_yield(s.cr, h, false);
+  run(&s, 1.0);
+  TEST_ASSERT_EQUAL_STRING("hunt", zb_action_name(state(&s, h).action));
+  zb_creatures_remove(s.cr, h);
+  /* Hurt badly, one that keeps its life flees the player. */
+  zb_animal coward = ashen(&s);
+  coward.flee_below = 0.3;
+  zb_creatures_define(s.cr, &coward);
+  uint32_t c = spawn_at(&s, s.wolf, 128.0f, 110.0f);
+  run(&s, 1.0);
+  TEST_ASSERT_EQUAL_STRING("hunt", zb_action_name(state(&s, c).action));
+  zb_creatures_hurt(s.cr, c, ZB_HARM_MAGIC, 40.0);
+  run(&s, 1.0);
+  TEST_ASSERT_EQUAL_STRING("flee", zb_action_name(state(&s, c).action));
+  zb_creatures_remove(s.cr, c);
+  /* A thrower keeps its distance and strikes from afar; one that comes too near backs off. */
+  zb_animal thrower = ashen(&s);
+  thrower.range = 16.0;
+  zb_creatures_define(s.cr, &thrower);
+  uint32_t t = spawn_at(&s, s.wolf, 128.0f, 90.0f);
+  int thrown = attacks_in(&s, 12.0);
+  zb_creature_state ts = state(&s, t);
+  double d = apart(&s, &ts.pos, &mage);
+  TEST_ASSERT_TRUE_MESSAGE(thrown > 0, "it threw");
+  TEST_ASSERT_TRUE_MESSAGE(d > 16.0 * 0.35 && d < 16.0, "and kept its distance");
+  zb_creatures_remove(s.cr, t);
+  uint32_t close = spawn_at(&s, s.wolf, 128.0f, 126.0f);
+  run(&s, 3.0);
+  zb_creature_state cs = state(&s, close);
+  TEST_ASSERT_TRUE_MESSAGE(apart(&s, &cs.pos, &mage) > 3.0, "backed off");
+  zb_creatures_remove(s.cr, close);
+  /* Up on the carpet the mage is out of a beast's reach, not of a thrower's or a flier's. */
+  zb_planet_pos high = mage;
+  high.alt += 30.0f;
+  zb_creatures_set_player(s.cr, &high, false);
+  zb_animal walker = ashen(&s);
+  zb_creatures_define(s.cr, &walker);
+  uint32_t g = spawn_at(&s, s.wolf, 128.0f, 120.0f);
+  zb_creature_event old[32];
+  zb_creatures_events(s.cr, old, 32); /* (the thrower's, gone) */
+  TEST_ASSERT_EQUAL_INT(0, attacks_in(&s, 4.0));
+  zb_creatures_remove(s.cr, g);
+  zb_animal wraith = *zb_creatures_species(s.cr, s.bird);
+  wraith.hostile = true;
+  wraith.reach_air = true;
+  wraith.aggression = 1.0;
+  wraith.cruise = 6.0;
+  zb_creatures_define(s.cr, &wraith);
+  uint32_t w = spawn_at(&s, s.bird, 128.0f, 100.0f);
+  TEST_ASSERT_TRUE(zb_creatures_set_needs(s.cr, w, 0.0, 0.0, 1.0));
+  TEST_ASSERT_TRUE_MESSAGE(attacks_in(&s, 15.0) > 0, "the wraith climbed to the carpet");
+  TEST_ASSERT_TRUE(state(&s, w).pos.alt > mage.alt + 15.0f);
+  zb_creatures_set_player(s.cr, NULL, false);
+  scene_close(&s);
+}
+
 int main(void) {
   UNITY_BEGIN();
   RUN_TEST(test_species);
@@ -715,6 +826,7 @@ int main(void) {
   RUN_TEST(test_scent_trail);
   RUN_TEST(test_seen_or_not);
   RUN_TEST(test_bond);
+  RUN_TEST(test_ashen);
   int failures = UNITY_END();
   if (g_materials) {
     zb_materials_free(g_materials);

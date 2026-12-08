@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
-/* Creature budget (release builds on Linux): 200 creatures of three kinds,
- * herds and packs among them, the wolves hunting the deer, all of them thirsty
+/* Creature budget (release builds on Linux): 200 creatures of five kinds,
+ * herds and packs among them, the wolves hunting the deer, the Ashen's hounds
+ * and raiders hunting the mage (the raiders from afar), all of them thirsty
  * and leaving scent, around a mage on foot over a whole desktop active tier. */
 #define _POSIX_C_SOURCE 199309L
 #include "core/dmath.h"
@@ -122,19 +123,24 @@ static void test_creature_budget(void) {
     zb_tier_update(tier, 1.0 / 60.0);
   }
   zb_creatures *c = zb_tier_creatures(tier);
-  zb_animal kinds[3] = {kind("wolf", 10.0, ZB_DIET_CARNIVORE, true, false),
-                        kind("deer", 12.0, ZB_DIET_HERBIVORE, true, false),
-                        kind("bird", 18.0, ZB_DIET_CARNIVORE, false, true)};
+  zb_animal kinds[5] = {
+      kind("wolf", 10.0, ZB_DIET_CARNIVORE, true, false), kind("deer", 12.0, ZB_DIET_HERBIVORE, true, false),
+      kind("bird", 18.0, ZB_DIET_CARNIVORE, false, true), kind("cinder_hound", 11.0, ZB_DIET_CARNIVORE, true, false),
+      kind("raider", 6.0, ZB_DIET_OMNIVORE, false, false)};
   snprintf(kinds[0].eats[0], sizeof kinds[0].eats[0], "%s", "deer");
   kinds[0].eats_count = 1;
-  for (int k = 0; k < 3; ++k) {
+  kinds[3].hostile = kinds[4].hostile = true;
+  kinds[4].aggression = 1.0; /* the Ashen's: they hunt the player */
+  kinds[4].range = 16.0;
+  kinds[4].flee_below = 0.3;
+  for (int k = 0; k < 5; ++k) {
     TEST_ASSERT_EQUAL_INT(k, zb_creatures_define(c, &kinds[k]));
   }
   for (int i = 0; i < CREATURES; ++i) {
     double heading = (double)i * 2.399963, range = 20.0 + (double)(i % 17) * 9.0;
     double turned;
     zb_planet_pos at = zb_planet_move(p, &f.pos, heading, range, 0.0, 0.0, &turned);
-    TEST_ASSERT_TRUE(zb_creatures_spawn(c, i % 3, &at) > 0);
+    TEST_ASSERT_TRUE(zb_creatures_spawn(c, i % 5, &at) > 0);
   }
   zb_creatures_set_player(c, &f.pos, true);
   zb_creatures_stimulus(c, ZB_STIMULUS_NOISE, &f.pos, 0.5, 60.0);

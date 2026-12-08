@@ -108,6 +108,9 @@ static void draw_one(void *ctx, const zb_creature_state *s, double phase) {
     return;
   }
   const zb_animal *a = zb_creatures_species(dc->c, s->species);
+  if (a->drawn_apart) { /* (a sprite the scripts draw) */
+    return;
+  }
   zb_dvec3 e, n, u;
   zb_planet_frame(zb_dv_norm(zb_planet_to_cart(dc->planet, &s->pos)), &e, &n, &u);
   zb_dvec3 fwd = zb_dv_add(zb_dv_scale(e, sin(s->heading)), zb_dv_scale(n, cos(s->heading)));

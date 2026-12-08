@@ -5,6 +5,7 @@
 -- A plan from magic.weave is carried out here: at once, after a delay, or by a
 -- projectile when it lands. Lights and wards last for a while.
 local weave = require("magic.weave")
+local enemies = require("life.enemies")
 
 local effects = {}
 
@@ -70,12 +71,15 @@ local function push_bodies(p, from, impulse)
 end
 
 -- Life and death for the creatures within reach (the player hears the event).
-local function touch_creatures(at, radius, harm, amount)
+local function touch_creatures(at, radius, harm, amount, colour)
   local n = 0
   for _, id in ipairs(sim.creatures_near(at, radius)) do
     local c = sim.creature(id)
     if c and c.alive then
-      sim.hurt(id, harm, amount)
+      local blight = amount < 0 and colour == "life" and (enemies.kind(c.species) or {}).blight
+      if blight then amount = -amount end -- (life burns the blight out of a blighted beast)
+      sim.hurt(id, harm, amount > 0 and amount * enemies.factor(c.species, colour) or amount)
+      if blight then amount = -amount end
       n = n + 1
     end
   end
@@ -112,7 +116,7 @@ H["ward:fire"] = function(p, state) return ward(state, "fire", p) end
 
 H["create:storm"] = function(p) -- a spark: it jolts what it touches and lights dry fuel
   return { sparked = sim.ignite(p.at, 1), creatures = touch_creatures(p.at, math.max(p.radius, 2), "magic",
-    p.power * 3) }
+    p.power * 3, "storm") }
 end
 -- A gust along a line pushes what stands in its path the way it blows.
 local function push_along(p, impulse)
@@ -159,14 +163,14 @@ H["create:life"] = function(p, state)
   local amount = p.power * HEALTH
   local radius = math.max(p.radius, 2)
   state.heard[#state.heard + 1] = { kind = "heal", at = p.at, amount = amount, radius = radius }
-  return { healed = amount, creatures = touch_creatures(p.at, radius, "magic", -amount) }
+  return { healed = amount, creatures = touch_creatures(p.at, radius, "magic", -amount, "life") }
 end
 H["unmake:life"] = function(p, state)
   local gone = world.remove_plants(p.at, math.min(p.radius, 64))
   local radius = math.max(p.radius, 2)
   local amount = p.power * HEALTH
   state.heard[#state.heard + 1] = { kind = "wither", at = p.at, amount = amount, radius = radius }
-  return { withered = gone, creatures = touch_creatures(p.at, radius, "magic", amount) }
+  return { withered = gone, creatures = touch_creatures(p.at, radius, "magic", amount, "life") }
 end
 H["sense:life"] = function(p)
   return { sensed = "life", plants = #world.plants(p.at, math.min(p.radius * 2, 256)) }
@@ -350,7 +354,8 @@ local function strike(proj, pos)
     if c and c.alive then
       local p = proj.plan
       local how = BOLT_HARM[p.weave.colors[1]] or { "magic", 3 }
-      sim.hurt(id, how[1], p.power * how[2])
+      sim.hurt(id, how[1], p.power * how[2] * enemies.factor(c.species, p.weave.colors[1]))
+      enemies.struck(effects.enemies, id, p.weave.colors[1])
       return id
     end
   end
