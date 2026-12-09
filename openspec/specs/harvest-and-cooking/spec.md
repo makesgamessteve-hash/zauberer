@@ -47,3 +47,10 @@ A campfire SHALL be laid from the pack's firewood; over a fire within 3 m raw fo
 #### Scenario: Harvest and cooking in the game
 - **WHEN** the mage steps off by a plant and gathers, butchers a hare, fills cups at a pool, tries to cook without a fire, lays a campfire and lights it with Kindle, cooks, eats when hungry, drinks when sick, overfills the pack, leaves meat out on a warm day, and the pack is saved
 - **THEN** the plant gives and the HUD says so, the hare gives three meat and a hide and is used up, four cups of pool water are filled, cooking without a fire is refused, the campfire burns, the meat is cooked, the water boiled and tea brewed, cooked meat is eaten, the tea is drunk first and helps, only what fits is packed and the rest told, raw meat spoils faster than cooked, and the saved pack comes back
+
+### Requirement: Drops into the pack
+What a beaten creature leaves (reagents, cores, hides, silk, coin) SHALL go into the pack, as far as it can carry.
+
+#### Scenario: A golem's heart in the pack
+- **WHEN** an ash golem is beaten near the heir
+- **THEN** an artifact core is in the pack

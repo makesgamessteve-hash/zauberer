@@ -18,3 +18,10 @@ A creature bound to the player SHALL follow within its distance, fear and hunt t
 #### Scenario: Summoning in the game
 - **WHEN** the mage summons away from water and dismisses, summons by a pool and walks, runs out of water mana, then bonds a fox without and with meat, and the game is saved
 - **THEN** a wisp comes and is dismissed, an elemental forms from the pool and follows, unpaid it fades, the fox wants meat, then is the mage's familiar, keeps close, and is kept
+
+### Requirement: Binding sigils
+How many beings can be bound at once SHALL be one and one more a binding sigil; a being that needs sigils SHALL not be called without them.
+
+#### Scenario: A sigil frees a binding
+- **WHEN** a being is called with every binding taken, or the storm bird without a sigil
+- **THEN** the call is refused, saying a binding sigil is needed

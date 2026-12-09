@@ -18,4 +18,4 @@
 
 - [x] 4.1 `tests/lua/test_treasure.lua`
 - [x] 4.2 Scenario `ashen_outpost`: the chest guarded, opened, kept open after a load
-- [ ] 4.3 Fast gate; milestone gates; gh-pages
+- [x] 4.3 Fast gate; milestone gates; gh-pages

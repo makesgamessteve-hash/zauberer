@@ -46,3 +46,10 @@ What is learnt from books, talk and visits SHALL go into the journal once, count
 #### Scenario: The lore journal
 - **WHEN** entries are learnt twice, counted, paged and saved
 - **THEN** each is learnt once into its section, unknown ones have no page, and the journal comes back
+
+### Requirement: Lore pages that reveal
+Lore pages found in the Ashen March SHALL be read into the journal; every four SHALL reveal one of the story's revelations, noted in the story's journal.
+
+#### Scenario: Four pages reveal a revelation
+- **WHEN** four lore pages are read
+- **THEN** the first revelation is revealed and noted

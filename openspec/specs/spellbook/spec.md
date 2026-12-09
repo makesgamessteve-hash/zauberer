@@ -41,3 +41,10 @@ Words SHALL pick the free weave's verb and colours and a drawn gesture its form;
 #### Scenario: Free weaving and discovery
 - **WHEN** the words for unmake fire are picked, a second colour is picked and dropped again, a circle is drawn with the mouse and the left hand cast, and a stroke that is no form is drawn
 - **THEN** the HUD shows the free weave with its form, Unmake Fire is discovered with news and goes to the right hand, the free weave is spent, and the stroke is reported as no form
+
+### Requirement: Learning a weave from a scroll
+A weave scroll found SHALL write its weave into the spellbook's journal, as learnt from a scroll.
+
+#### Scenario: A scroll is read
+- **WHEN** a weave scroll is found
+- **THEN** the journal holds a new weave, learnt from a scroll

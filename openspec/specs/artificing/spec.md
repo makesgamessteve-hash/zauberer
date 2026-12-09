@@ -25,3 +25,10 @@ In the tent's workshop the HUD SHALL show the chosen work with what is had; "." 
 #### Scenario: The workshop in the game
 - **WHEN** the mage makes a cord and a horn lantern, enchants it with light, mends the carpet, and goes out for a day and a night with no light mana of their own
 - **THEN** each work is made and said, the carpet is whole, and the lantern stays alight all day and night, told on the HUD
+
+### Requirement: Artifact cores
+The ash ward and the fire-ward lining SHALL need an artifact core (a golem's heart), used in the enchanting.
+
+#### Scenario: The ash ward needs a core
+- **WHEN** an ash ward is enchanted without a core
+- **THEN** it lacks an artifact core

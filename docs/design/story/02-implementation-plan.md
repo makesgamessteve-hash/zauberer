@@ -530,3 +530,17 @@ Built as planned, with these differences:
 - **The flaky `living_things` check** (sick from swamp water, a chance with each drink) now drinks up to 8 times, not 4.
 
 Gates: coverage C 97.41%, Lua 98.11%; ASan 63/63; web builds; web-node 60/60; Playwright 18/18.
+
+### M4 `add-treasure` (2026-12-09)
+
+Built as planned, with these differences:
+
+- **Chests are two plain boxes** (a timber chest and a stone lid, raised once opened); an outpost's chest stands 8 m from its centre and opens with the use action once the garrison is beaten.
+- **The trial needs are set in `loot.lua`** (`needs` per chapter) and checked against what that chapter's sources give. M5 and M6 bring the trials themselves and may revise them.
+- **Lieutenant and citadel tables are written now** (relics in chapters 2, 4 and 6; Farrokh's last letter page in the citadel), ready for M7 and M8.
+- **The ash ward and the fire-ward lining need an artifact core**, so cores have a use from chapter 6 on.
+- **Summoning has a limit:** one binding, plus one for each binding sigil; the storm bird needs a sigil.
+- **The HUD says "Found: …"** ("Gefunden: …") with the pickup sound, or "Empty" when a source held nothing. A scroll, crystal or relic you cannot use any more turns to coin.
+- **The journal's Treasures page** lists relics, crystals, sigils, the lore pages read and the letter pages found.
+
+Gates: coverage C 97.41%, Lua 98.10%; ASan 63/63; web builds; web-node WEBNODE; Playwright PLAYWRIGHT.
