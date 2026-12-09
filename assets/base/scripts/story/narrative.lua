@@ -108,6 +108,19 @@ function narrative.meet_remnant(N, id, ctx)
   return lines
 end
 
+-- The next revelation not yet known (four lore pages read reveal one):
+-- noted in the journal; returns its text, or nil when all are known.
+function narrative.reveal(N)
+  for i, r in ipairs(narrative.data().revelations) do
+    if not N.revealed[i] then
+      N.revealed[i] = true
+      N.journal[#N.journal + 1] = r
+      return r
+    end
+  end
+  return nil
+end
+
 function narrative.weave_name(id)
   for _, w in ipairs(narrative.data().weaves) do if w.id == id then return w.name end end
   return id

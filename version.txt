@@ -1,1 +1,1 @@
-Zauberer web build (single-threaded) of 0605d4a, 1.0.0-rc.1: the Ashen's enemies.
+Zauberer web build (single-threaded) of f14c02f, 1.0.0-rc.1: treasure.

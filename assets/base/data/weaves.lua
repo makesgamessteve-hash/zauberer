@@ -90,5 +90,10 @@ return {
     { name = "Rot", verb = "create", colors = { "decay" }, form = "circle" },
     { name = "Purify", verb = "unmake", colors = { "decay" }, form = "tap" },
     { name = "Steam Blast", verb = "move", colors = { "fire", "water" }, form = "triangle" },
+    -- Taught by scrolls (story redesign M4): a shield, a chain and two area weaves.
+    { name = "Shield of Light", verb = "ward", colors = { "light" }, form = "square" },
+    { name = "Chain Lightning", verb = "move", colors = { "storm" }, form = "zigzag" },
+    { name = "Tidal Wave", verb = "move", colors = { "water" }, form = "wave" },
+    { name = "Fire Rain", verb = "create", colors = { "fire", "storm" }, form = "circle" },
   },
 }

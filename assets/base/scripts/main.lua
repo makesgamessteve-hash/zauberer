@@ -56,6 +56,7 @@ local saga = require("story.saga")
 local goals = require("story.goals")
 local enemies = require("life.enemies")
 local outposts = require("story.outposts")
+local treasure = require("story.treasure")
 local weave = require("coop.weave")
 local text = require("ui.text")
 local settings = require("ui.settings")
@@ -138,6 +139,7 @@ local function setup_flight()
   for id in pairs(game.enemies and game.enemies.list or {}) do sim.remove_creature(id) end
   game.enemies = enemies.load(back and back.enemies) -- (the Ashen's creatures: life.enemies)
   game.outposts = outposts.new(back and back.outposts) -- (and their outposts in the March)
+  game.treasure = treasure.new(back and back.treasure) -- (what was found: story.treasure)
   -- The land's populations and what was taken from its plants: from the save,
   -- kept when flying on in the same world, new in a new one.
   local world_id = tostring((world.info() or {}).seed or ("noise " .. engine.info().seed))
@@ -229,6 +231,7 @@ function game.save()
     story = game.story and prologue.snapshot(game.story), saga = game.saga and saga.snapshot(game.saga),
     enemies = game.enemies and enemies.snapshot(game.enemies),
     outposts = game.outposts and outposts.snapshot(game.outposts),
+    treasure = game.treasure and treasure.snapshot(game.treasure),
     together = game.together and coopplay.snapshot(game.together), known = game.known and (function()
       local list = {}
       for id in pairs(game.known) do list[#list + 1] = id end
@@ -350,7 +353,8 @@ function game.setup_ui()
     delete = function(name) return game.delete_save(name) end,
     current = function() return save.get("world") end,
     topic_lines = function(id) return help.topic_lines(id, game.story_lines()) end,
-    journal_lines = function() return journal.lines(game.journal, game.story_lines()) end,
+    journal_lines = function() return journal.lines(game.journal, game.story_lines(), nil,
+      game.treasure and treasure.lines(game.treasure)) end,
     map_open = function()
       local me = (game.walker and game.walker.pos) or game.carpet.pos
       worldmap.centre(game.worldmap, worldmap.offset(game.home.pos, me))
@@ -478,6 +482,91 @@ function game.sound_tick(dt)
 end
 
 -- Where the story asks the heir to go now (the prologue's next place, or the next of the Circle).
+-- Treasure (story.treasure): what the heirs find, said on the HUD with a sound.
+game.TREASURE_NEAR = 120 -- metres from the heir within which a beaten creature's drop is found
+game.CHEST_REACH = 3      -- metres to an outpost's chest to open it
+game.CHEST_DRAW = 150     -- metres within which chests are drawn
+
+function game.treasure_seed()
+  return (world.info() or {}).seed or engine.info().seed or 0
+end
+
+-- What a find needs: the pack, the reservoir, the spellbook, and the next
+-- revelation (four lore pages read).
+function game.loot_ctx()
+  return { pack = game.pack, mage = game.magic.caster.mage, book = game.magic.caster.book,
+    reveal = game.saga and function() return require("story.narrative").reveal(game.saga.N) end or nil }
+end
+
+-- Says what was found ("Found: ...") and the lines with it, with a sound.
+function game.found(what, said)
+  if not what then return end
+  pack.say(game.pack, what)
+  for _, l in ipairs(said or {}) do pack.say(game.pack, l) end
+  if game.journal then journal.note(game.journal, what, world.time().time) end
+  if game.sound and what ~= "Empty" then soundscape.play(game.sound, "pickup") end
+end
+
+-- A dungeon's treasure: its loot table, once (the goal's or a side room's;
+-- in the March by its hub's chapter, with the hub's relic and letter page).
+-- The cellar under the loom keeps the prologue's own. Says what was found;
+-- returns true when the loot table gave it.
+function game.dungeon_treasure(g, piece)
+  if g.id == "sanctum:farrokh" then return nil end
+  local kind = piece.item == "altar" and "dungeon_goal" or "dungeon_side"
+  local hub = g.id:match("^dungeon:march:([^:]+):dungeon$")
+  local chapter = hub and game.saga and game.saga.M and treasure.chapter(game.saga.M, hub) or 0
+  local ctx = game.loot_ctx()
+  ctx.source = hub and "dungeon:" .. hub or nil
+  local got, said = treasure.open(game.treasure, kind, chapter, "treasure:" .. g.id .. ":" .. (piece.node or 0),
+    game.treasure_seed(), ctx)
+  game.found(got or "Empty", said)
+  return true
+end
+
+-- The outposts' chests: one by each outpost, guarded until it is cleared.
+function game.chests()
+  local out = {}
+  if not (game.saga and game.saga.M and game.outposts) then return out end
+  game.outposts.list = game.outposts.list or outposts.list(game.saga.M)
+  for _, op in ipairs(game.outposts.list) do
+    out[#out + 1] = { op = op, pos = outposts.chest_at(op), id = "chest:" .. op.tag }
+  end
+  return out
+end
+
+-- Opens the outpost chest within reach (on foot); returns what was said, or nil.
+function game.open_chest(pos)
+  for _, ch in ipairs(game.chests()) do
+    if world.distance(pos, ch.pos) < game.CHEST_REACH then
+      if not outposts.cleared(game.outposts, ch.op.tag) then return "The chest is guarded" end
+      local got, said = treasure.open(game.treasure, "outpost_chest", treasure.chapter(game.saga.M, ch.op.hub), ch.id,
+        game.treasure_seed(),
+        game.loot_ctx())
+      if not got then return "The chest is empty" end
+      for _, l in ipairs(said or {}) do pack.say(game.pack, l) end
+      if game.sound then soundscape.play(game.sound, "pickup") end
+      if game.journal then journal.note(game.journal, got, world.time().time) end
+      return got
+    end
+  end
+  return nil
+end
+
+-- Draws the chests near the eye (an open one with its lid up).
+function game.draw_chests(eye)
+  local view = require("places.view")
+  for _, ch in ipairs(game.chests()) do
+    if world.distance(eye, ch.pos) < game.CHEST_DRAW then
+      local at = world.to_local(ch.pos)
+      local open = treasure.opened(game.treasure, ch.id)
+      render.draw_model(view.model("box", "timber"), { position = { at[1], at[2], at[3] }, scale = { 1, 0.6, 0.6 } })
+      render.draw_model(view.model("box", "stone"), { position = { at[1], at[2] + (open and 0.9 or 0.6),
+        at[3] + (open and -0.3 or 0) }, scale = { 1.05, 0.12, open and 0.12 or 0.65 } })
+    end
+  end
+end
+
 function game.goal_pos()
   if game.saga then
     local g = saga.goals(game.saga, (game.walker and game.walker.pos) or game.carpet.pos)[1]
@@ -988,14 +1077,23 @@ local function flight_tick(dt)
   for _, ev in ipairs(creature_events) do
     local struck = ev.kind == "attacked" and enemies.strike(game.enemies, ev)
     if struck then -- (a strike of one of the Ashen's creatures: its own harm; throwers and wraiths reach the carpet)
-      ev.harm, ev.amount, ev.strike = struck.harm, struck.amount, struck.strike
+      ev.harm, ev.amount, ev.strike = struck.harm, struck.amount * (1 - treasure.ward(game.treasure, struck.harm)),
+        struck.strike -- (less what the relics turn aside)
       ev.reach = struck.strike == "throw" or struck.strike == "bolt" or struck.strike == "veil"
     end
     if ev.kind == "died" and ev.magical and ev.mana and (ev.motes or 0) > 0 then
       motes.release(game.motes, ev.pos, ev.mana, ev.motes, 8)
     end
     if ev.kind == "died" then smalllife.died(game.smalllife, ev.id, now) end -- carcasses rot away
+    local foe = ev.kind == "died" and game.enemies.list[ev.id]
+    if foe and ev.pos and world.distance(ev.pos, me) < game.TREASURE_NEAR then -- (one of the Ashen's, beaten near)
+      game.found(treasure.drop(game.treasure, foe.species, foe.chapter, ev.id, game.treasure_seed(), game.loot_ctx()))
+    end
   end
+  for _, y in ipairs(game.enemies.yielded or {}) do -- (a raider who yields hands over his purse)
+    game.found(treasure.drop(game.treasure, y.species, y.chapter, y.id, game.treasure_seed(), game.loot_ctx()))
+  end
+  game.enemies.yielded = {}
   smalllife.tick(game.smalllife, dt, me, now) -- mushrooms, microbes, insects
   artificing.tick(game.artifacts, dt, { mage = game.magic.caster.mage, pos = me }) -- (artifacts at work)
   -- The Codex: what is in sight is seen, what is looked at is observed.
@@ -1206,6 +1304,7 @@ local function flight_tick(dt)
   if eff.ward and math.floor(now) ~= math.floor(now - dt * 36) then sim.stimulus("threat", eff.ward.pos, 1, 2) end
   -- Summoning: call (,), bond a familiar (;), dismiss (-); upkeep.
   local sm = game.summoning
+  sm.slots, sm.sigils = treasure.slots(game.treasure), game.treasure.sigils -- (binding sigils found)
   if input.state("summon").pressed then
     local list = summoning.data().summons
     local done, why
@@ -1278,8 +1377,9 @@ local function flight_tick(dt)
           game.slept = h
         end,
         heal = function(n) health.heal(game.health, n) end,
-        learn = function(d) disciplines.practice(game.disciplines, d, 20, "taught") end }
-      used_text = placeplay.use(game.world_places, w, game.pack, heir)
+        learn = function(d) disciplines.practice(game.disciplines, d, 20, "taught") end,
+        treasure = function(g, piece) return game.dungeon_treasure(g, piece) end }
+      used_text = game.open_chest(me) or placeplay.use(game.world_places, w, game.pack, heir)
       if used_text then pack.say(game.pack, used_text) end
     end
     -- The story: begun with F5 in Anarvan (or resumed from the save), fed what the heir does.
@@ -1358,9 +1458,19 @@ local function flight_tick(dt)
         for _, pl in ipairs(goals.known(game.saga)) do worldmap.know(game.worldmap, game.home.pos, pl.name, pl.pos) end
       end
       -- The Ashen's outposts: garrisons come and go, cleared ones stay cleared, raids come.
-      for _, n in ipairs(outposts.tick(game.outposts, { M = game.saga.M, E = game.enemies, heirs = { me }, now = now })) do
+      local told = outposts.tick(game.outposts, { M = game.saga.M, E = game.enemies, heirs = { me }, now = now })
+      for _, n in ipairs(told) do
         pack.say(game.pack, n.text)
         if n.text:find("cleared", 1, true) then game.autosave("outpost") end
+      end
+      -- Lore stones found give their pages (once).
+      for _, pl in ipairs(game.saga.M.places) do
+        if pl.role == "lore" and game.saga.found and game.saga.found[pl.tag]
+          and not treasure.opened(game.treasure, "lore:" .. pl.tag) then
+          game.found(treasure.open(game.treasure, "lore_stone", treasure.chapter(game.saga.M, pl.hub),
+            "lore:" .. pl.tag,
+            game.treasure_seed(), game.loot_ctx()))
+        end
       end
       if game.saga.ending and not game.saga.ending_seen then game.show_ending() end
       if #done > 0 then game.autosave("story") end
@@ -1834,8 +1944,10 @@ local function flight_frame()
     end
   end
   placeplay.draw(game.world_places, game.walker and game.walker.pos or c.pos, assets.person, assets.shadow)
-  if game.enemies then enemies.draw(game.enemies, game.walker and game.walker.pos or c.pos, assets.ashen, world.time().time,
-    assets.shadow) end
+  if game.treasure then game.draw_chests(game.walker and game.walker.pos or c.pos) end
+  if game.enemies then
+    enemies.draw(game.enemies, game.walker and game.walker.pos or c.pos, assets.ashen, world.time().time, assets.shadow)
+  end
   if game.story and game.story.azhdar and game.story.beat == "arrival" then -- the Ash Weaver on his dark carpet
     render.draw_model(assets.carpet, { position = world.to_local(game.story.azhdar), rotation = { 0, 45, 0 },
       scale = 1.2 })

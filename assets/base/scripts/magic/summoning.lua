@@ -60,8 +60,12 @@ local function water_near(pos, reach)
 end
 
 -- Calls a being (sm: a summons entry) at pos for the mage; factor (mastery)
--- scales its binding. Returns the bound one, or nil and why.
+-- scales its binding. s.slots (when set: one, and one more a binding sigil)
+-- is how many can be bound at once, s.sigils how many sigils the mage has
+-- (a being may need some). Returns the bound one, or nil and why.
 function summoning.call(s, sm, pos, mage, factor)
+  if (sm.sigils or 0) > (s.sigils or 0) then return nil, "it needs a binding sigil" end
+  if s.slots and #s.bound >= s.slots then return nil, "no binding free: find a binding sigil" end
   for colour, n in pairs(sm.cost) do
     if (mage.mana[colour] or 0) < n then return nil, "too little " .. colour .. " mana" end
   end
