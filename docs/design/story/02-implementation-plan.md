@@ -543,4 +543,4 @@ Built as planned, with these differences:
 - **The HUD says "Found: …"** ("Gefunden: …") with the pickup sound, or "Empty" when a source held nothing. A scroll, crystal or relic you cannot use any more turns to coin.
 - **The journal's Treasures page** lists relics, crystals, sigils, the lore pages read and the letter pages found.
 
-Gates: coverage C 97.41%, Lua 98.10%; ASan 63/63; web builds; web-node WEBNODE; Playwright PLAYWRIGHT.
+Gates: coverage C 97.41%, Lua 98.10%; ASan 63/63; web builds; web-node 60/60; Playwright 18/18.
