@@ -34,7 +34,7 @@ function enemies.kind(species)
 end
 
 function enemies.new()
-  return { list = {}, veil_until = 0, time = 0, spared = 0, news = {} }
+  return { list = {}, veil_until = 0, time = 0, spared = 0, news = {}, yielded = {} }
 end
 
 -- Puts one of the Ashen's creatures into the world at pos, as strong as the
@@ -45,7 +45,7 @@ function enemies.spawn(E, species, pos, chapter)
   if not id or id == 0 then return nil end
   local strength = enemies.strength(chapter)
   sim.set_strength(id, strength)
-  E.list[id] = { species = species, strength = strength, wet_until = 0, embers = 0 }
+  E.list[id] = { species = species, strength = strength, wet_until = 0, embers = 0, chapter = chapter or 1 }
   return id
 end
 
@@ -121,6 +121,8 @@ function enemies.tick(E, dt, player_pos)
       if s.yield_below and not c.yielded and c.health < s.yield_below * full then
         sim.yield_creature(id)
         e.yielded = true
+        E.yielded = E.yielded or {}
+        E.yielded[#E.yielded + 1] = { id = id, species = e.species, chapter = e.chapter } -- (he hands over his purse)
         said[#said + 1] = "The " .. s.name:lower() .. " throws down his weapons and kneels"
       elseif c.yielded and player_pos and world.distance(c.pos, player_pos) > enemies.SPARED then
         enemies.remove(E, id) -- (he goes, and may come back one day to trade)

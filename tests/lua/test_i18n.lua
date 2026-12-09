@@ -86,3 +86,25 @@ test.case("the Ashen's creatures and outposts in German", function()
     test.expect_eq(i18n.t("Beware: it hunts you on sight"), "Vorsicht: es jagt dich, sobald es dich sieht")
   end)
 end)
+
+-- spec: localisation: Text in German
+test.case("treasure in German: what was found, the journal's treasures, pages and relics", function()
+  german(function()
+    test.expect_eq(i18n.t("Found: a mana crystal, coin 12"), "Gefunden: ein Manakristall, Münzen 12")
+    test.expect_eq(i18n.t("Found: a weave scroll: Chain Lightning"), "Gefunden: eine Webschriftrolle: Kettenblitz")
+    test.expect_eq(i18n.t("Found: artifact core 1"), "Gefunden: Artefaktkern 1")
+    test.expect_eq(i18n.t("The chest is guarded"), "Die Truhe wird bewacht")
+    test.expect_eq(i18n.t("Treasures:"), "Schätze:")
+    test.expect_eq(string.format(i18n.t("Farrokh's letter: %d of %d pages"), 2, 8), "Farrokhs Brief: 2 von 8 Seiten")
+    test.expect_eq(i18n.t("The hermit's lodestone"), "Der Magnetstein des Eremiten")
+    test.expect_eq(i18n.t("A hunter's note"), "Die Notiz eines Jägers")
+    -- Every page and relic has its German.
+    i18n.collect(true)
+    local treasure = require("story.treasure")
+    for _, p in ipairs(treasure.pages()) do i18n.t(p.title); i18n.t(p.text) end
+    for _, r in ipairs(treasure.data().relics) do i18n.t(r.name); i18n.t(r.text) end
+    for _, name in ipairs(treasure.data().scrolls) do i18n.t(name) end
+    local missed = i18n.collect(false)
+    test.expect_eq(#missed, 0, table.concat(missed, " | "))
+  end)
+end)

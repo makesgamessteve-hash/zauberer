@@ -5,8 +5,11 @@
 -- kneels. Then an outpost of the March: its garrison comes as the heir comes
 -- near, is cut down with bolts of fire and water (each struck with what it
 -- fears most), the outpost is cleared, saved, and stays cleared once the game
--- is loaded again. (What the fallen leave behind comes with treasure, M4.)
+-- is loaded again. What the fallen leave is found (M4); the outpost's chest
+-- is guarded until it is cleared, then opened with "use" for its chapter's
+-- treasure, and stays open after the load.
 -- spec: ashen-outposts: An outpost in the game
+-- spec: treasure: A chest in the game
 scenario { name = "ashen_outpost" }
 local game = demo.game
 local health = demo.health
@@ -14,6 +17,8 @@ local saga = require("story.saga")
 local outposts = require("story.outposts")
 local enemies = require("life.enemies")
 local effects = require("magic.effects")
+local treasure = require("story.treasure")
+local Pack = require("player.pack")
 local P = game.world_places.places
 for _ = 1, 900 do
   step(1)
@@ -118,6 +123,10 @@ on_foot(near)
 live(10)
 local g = game.outposts.garrison[op.tag]
 expect(g and #g.ids == #outposts.garrison(op.kind, op.chapter), "the garrison came: " .. op.kind)
+local chest = outposts.chest_at(op)
+expect_eq(game.open_chest(chest), "The chest is guarded", "the chest is guarded while the garrison stands")
+local had = {}
+for _, st in ipairs(Pack.list(game.pack)) do had[st.id] = st.count end
 local cleared
 for _ = 1, 400 do
   for _, id in ipairs(g.ids) do
@@ -135,6 +144,23 @@ for _ = 1, 400 do
 end
 expect(game.outposts.cleared[op.tag], "the " .. op.kind .. " is cleared")
 live(10)
+-- What the fallen left is in the pack (or was learnt: a scroll, a crystal, a page).
+local more = #game.treasure.found > 0
+for _, st in ipairs(Pack.list(game.pack)) do more = more or st.count > (had[st.id] or 0) end
+expect(more, "the fallen left something")
+-- The chest, opened with use: the chapter's own treasure (a crystal and a scroll in the first).
+local chapter = treasure.chapter(game.saga.M, op.hub)
+expect_eq(chapter, 1, "the first outpost is the Refugee Camp's")
+local crystals, cap = game.treasure.crystals, game.magic.caster.mage.capacity
+local known = #game.magic.caster.book.order
+on_foot(world.move(chest, 0, 1, 0, 0))
+input.inject("use", 1, 0, 1)
+live(3)
+expect(treasure.opened(game.treasure, "chest:" .. op.tag), "the chest is opened with use")
+expect(game.treasure.crystals == crystals + 1 and game.magic.caster.mage.capacity >= cap + 5,
+  "a mana crystal raised the reservoir: " .. cap .. " -> " .. game.magic.caster.mage.capacity)
+expect(#game.magic.caster.book.order > known, "a scroll wrote a weave into the spellbook")
+cap = game.magic.caster.mage.capacity
 -- Saved, and loaded again: still cleared, and nothing comes back.
 expect(game.save(), "saved")
 expect(game.load_save("ashen"), "loaded")
@@ -143,5 +169,15 @@ for _ = 1, 600 do
   if P.ready and game.outposts then break end
 end
 expect(outposts.cleared(game.outposts, op.tag), "still cleared after the load")
+expect(treasure.opened(game.treasure, "chest:" .. op.tag), "the chest stays open after the load")
+P = game.world_places.places -- (made again by the load)
+for _ = 1, 900 do
+  step(1)
+  if P.ready then break end
+  sleep(5)
+end
+game.saga = game.saga or saga.begin(saga.new(game.saga_saved), P, world.time().time) -- (as at the start)
+expect_eq(game.open_chest(chest), "The chest is empty")
+expect_eq(game.magic.caster.mage.capacity, cap, "and the reservoir keeps its crystal")
 step(60)
 expect(game.outposts.garrison[op.tag] == nil, "and no garrison comes")

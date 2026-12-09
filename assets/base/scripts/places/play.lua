@@ -65,8 +65,9 @@ end
 
 -- Uses what is in front of a walker: talks with someone (or, running, asks
 -- their service: heir = { pack, rest, heal, learn, cloak, magic }), opens a
--- door or a container, a dungeon's key, lock or treasure. Returns what was
--- said.
+-- door or a container, a dungeon's key, lock or treasure (heir.treasure(g,
+-- piece) gives a treasure's loot and says so; without it, a purse of
+-- coin). Returns what was said.
 function play.use(s, w, p, heir)
   local P = s.places
   local person = folk.near(P, w.pos, w.heading)
@@ -81,7 +82,10 @@ function play.use(s, w, p, heir)
   local g, dp = underground.nearby(P.under, w.pos, w.heading)
   if g then
     local said = underground.use(P.under, g, dp)
-    if dp.treasure and dp.gone then pack.add(p, "coin", 20, 0) end
+    if dp.treasure and dp.gone then -- (a dungeon's treasure: what its loot table gives, once; else a purse)
+      local found = heir and heir.treasure and heir.treasure(g, dp)
+      if not found then pack.add(p, "coin", 20, 0) end
+    end
     return said
   end
   local b, piece, kind = places.nearby(P, w.pos, w.heading)

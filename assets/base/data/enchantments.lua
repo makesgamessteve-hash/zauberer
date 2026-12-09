@@ -17,7 +17,7 @@ return {
   { id = "weatherproof_weave", name = "Weatherproof weave", base = "carpet", upgrade = "weatherproof",
     cost = { water = 12, storm = 6 }, needs = { resin = 2 } },
   { id = "fire_ward_lining", name = "Fire ward lining", base = "carpet", upgrade = "fire_ward",
-    cost = { fire = 10, water = 10 }, needs = { hide = 1 } },
+    cost = { fire = 10, water = 10 }, needs = { hide = 1, artifact_core = 1 } },
   { id = "swift_weave", name = "Swift weave", base = "carpet", upgrade = "swift_weave", cost = { storm = 15 },
     needs = { cord = 1 } },
   { id = "silent_glide", name = "Silent glide", base = "carpet", upgrade = "silent_glide",
@@ -25,5 +25,5 @@ return {
   { id = "folding_knot", name = "Folding knot", base = "bag", folds = 6, cost = { void = 20 }, needs = { cord = 2 } },
   { id = "ash_ward", name = "Ash ward", base = "staff",
     weave = { verb = "ward", colors = { "fire", "decay" }, form = "circle" }, source = "ambient", trigger = "passive",
-    capacity = 40, drain = 0.005, cost = { water = 25, light = 15 } },
+    capacity = 40, drain = 0.005, cost = { water = 25, light = 15 }, needs = { artifact_core = 1 } },
 }

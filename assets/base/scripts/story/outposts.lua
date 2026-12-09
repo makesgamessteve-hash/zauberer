@@ -197,6 +197,18 @@ function outposts.tick(O, ctx)
   return said
 end
 
+outposts.CHEST = 8 -- metres from an outpost's centre its chest stands
+
+-- Where an outpost's chest stands (on the ground beside it).
+function outposts.chest_at(op)
+  if not op.chest then
+    local p = world.move(op.pos, 0.6, outposts.CHEST, 0, 0)
+    p.alt = math.max(world.height(p), 0)
+    op.chest = p
+  end
+  return op.chest
+end
+
 -- Whether an outpost was cleared.
 function outposts.cleared(O, tag)
   return O.cleared[tag] == true

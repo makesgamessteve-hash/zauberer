@@ -52,8 +52,9 @@ local function clock(t)
 end
 
 -- The journal's page: goal lines (the story's own) first, then requests,
--- what is finished, and the last lines said, newest first (at most shown).
-function journal.lines(j, goal, shown)
+-- what is finished, extra lines (the treasures found), and the last lines
+-- said, newest first (at most shown).
+function journal.lines(j, goal, shown, extra)
   local out = {}
   for _, l in ipairs(goal or {}) do out[#out + 1] = l end
   if #j.requests > 0 then
@@ -66,6 +67,7 @@ function journal.lines(j, goal, shown)
     out[#out + 1] = "Finished:"
     for _, d in ipairs(j.done) do out[#out + 1] = { raw = "  " .. i18n.t(d) } end
   end
+  for _, l in ipairs(extra or {}) do out[#out + 1] = l end
   out[#out + 1] = "What was said:"
   local n = 0
   for i = #j.lines, 1, -1 do

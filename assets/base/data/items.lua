@@ -78,6 +78,11 @@ return {
   { id = "hide", name = "Hide", kind = "material", weight = 2.0, thread = 4 }, -- (cut into thongs)
   { id = "feathers", name = "Feathers", kind = "material", weight = 0.01 },
   { id = "storm_feather", name = "Storm feather", kind = "material", weight = 0.02 },
+  -- What the Ashen's creatures leave (story redesign M4): reagents, cores and thread.
+  { id = "cinder_core", name = "Cinder core", kind = "material", weight = 0.1, fuel = 0.5, price = 6 },
+  { id = "blight_sample", name = "Blight sample", kind = "material", weight = 0.05, price = 4 },
+  { id = "artifact_core", name = "Artifact core", kind = "material", weight = 0.5, price = 40 },
+  { id = "wraith_silk", name = "Wraith silk", kind = "material", weight = 0.02, thread = 12, price = 20 },
   -- Water, by cup (half a litre)
   { id = "river_water", name = "River water", kind = "water", weight = 0.5, water = 0.5, dirty = 0.1,
     boiled = "boiled_water", contains = { water = 1 } },

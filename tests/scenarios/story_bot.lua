@@ -119,6 +119,7 @@ game.disciplines.tier.ritual = 3
 local m = game.magic.caster.mage
 for _, col in ipairs({ "water", "light", "storm", "void", "fire", "life", "earth", "decay" }) do m.mana[col] = 1000 end
 pack.add(game.pack, "staff", 1, 0)
+pack.add(game.pack, "artifact_core", 1, 0) -- (the ash ward is bound round a core: a golem's heart)
 local ward = demo.artificing.enchant(demo.artificing.get("ash_ward"), { pack = game.pack, mage = m,
   artifacts = game.artifacts, factor = 1 })
 expect(ward, "an ash ward made")
