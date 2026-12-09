@@ -127,7 +127,6 @@ local chest = outposts.chest_at(op)
 expect_eq(game.open_chest(chest), "The chest is guarded", "the chest is guarded while the garrison stands")
 local had = {}
 for _, st in ipairs(Pack.list(game.pack)) do had[st.id] = st.count end
-local cleared
 for _ = 1, 400 do
   for _, id in ipairs(g.ids) do
     local c = sim.creature(id)
@@ -137,9 +136,6 @@ for _ = 1, 400 do
     end
   end
   live(15)
-  for _, line in ipairs(game.pack.lines or {}) do
-    if (type(line) == "table" and line.text or tostring(line)):find("is cleared", 1, true) then cleared = true end
-  end
   if game.outposts.cleared[op.tag] then break end
 end
 expect(game.outposts.cleared[op.tag], "the " .. op.kind .. " is cleared")

@@ -499,12 +499,12 @@ function game.loot_ctx()
 end
 
 -- Says what was found ("Found: ...") and the lines with it, with a sound.
-function game.found(text, said)
-  if not text then return end
-  pack.say(game.pack, text)
+function game.found(what, said)
+  if not what then return end
+  pack.say(game.pack, what)
   for _, l in ipairs(said or {}) do pack.say(game.pack, l) end
-  if game.journal then journal.note(game.journal, text, world.time().time) end
-  if game.sound and text ~= "Empty" then soundscape.play(game.sound, "pickup") end
+  if game.journal then journal.note(game.journal, what, world.time().time) end
+  if game.sound and what ~= "Empty" then soundscape.play(game.sound, "pickup") end
 end
 
 -- A dungeon's treasure: its loot table, once (the goal's or a side room's;
@@ -518,9 +518,9 @@ function game.dungeon_treasure(g, piece)
   local chapter = hub and game.saga and game.saga.M and treasure.chapter(game.saga.M, hub) or 0
   local ctx = game.loot_ctx()
   ctx.source = hub and "dungeon:" .. hub or nil
-  local text, said = treasure.open(game.treasure, kind, chapter, "treasure:" .. g.id .. ":" .. (piece.node or 0),
+  local got, said = treasure.open(game.treasure, kind, chapter, "treasure:" .. g.id .. ":" .. (piece.node or 0),
     game.treasure_seed(), ctx)
-  game.found(text or "Empty", said)
+  game.found(got or "Empty", said)
   return true
 end
 
@@ -540,14 +540,14 @@ function game.open_chest(pos)
   for _, ch in ipairs(game.chests()) do
     if world.distance(pos, ch.pos) < game.CHEST_REACH then
       if not outposts.cleared(game.outposts, ch.op.tag) then return "The chest is guarded" end
-      local text, said = treasure.open(game.treasure, "outpost_chest", treasure.chapter(game.saga.M, ch.op.hub), ch.id,
+      local got, said = treasure.open(game.treasure, "outpost_chest", treasure.chapter(game.saga.M, ch.op.hub), ch.id,
         game.treasure_seed(),
         game.loot_ctx())
-      if not text then return "The chest is empty" end
+      if not got then return "The chest is empty" end
       for _, l in ipairs(said or {}) do pack.say(game.pack, l) end
       if game.sound then soundscape.play(game.sound, "pickup") end
-      if game.journal then journal.note(game.journal, text, world.time().time) end
-      return text
+      if game.journal then journal.note(game.journal, got, world.time().time) end
+      return got
     end
   end
   return nil
@@ -1458,7 +1458,8 @@ local function flight_tick(dt)
         for _, pl in ipairs(goals.known(game.saga)) do worldmap.know(game.worldmap, game.home.pos, pl.name, pl.pos) end
       end
       -- The Ashen's outposts: garrisons come and go, cleared ones stay cleared, raids come.
-      for _, n in ipairs(outposts.tick(game.outposts, { M = game.saga.M, E = game.enemies, heirs = { me }, now = now })) do
+      local told = outposts.tick(game.outposts, { M = game.saga.M, E = game.enemies, heirs = { me }, now = now })
+      for _, n in ipairs(told) do
         pack.say(game.pack, n.text)
         if n.text:find("cleared", 1, true) then game.autosave("outpost") end
       end
@@ -1466,7 +1467,8 @@ local function flight_tick(dt)
       for _, pl in ipairs(game.saga.M.places) do
         if pl.role == "lore" and game.saga.found and game.saga.found[pl.tag]
           and not treasure.opened(game.treasure, "lore:" .. pl.tag) then
-          game.found(treasure.open(game.treasure, "lore_stone", treasure.chapter(game.saga.M, pl.hub), "lore:" .. pl.tag,
+          game.found(treasure.open(game.treasure, "lore_stone", treasure.chapter(game.saga.M, pl.hub),
+            "lore:" .. pl.tag,
             game.treasure_seed(), game.loot_ctx()))
         end
       end
@@ -1943,8 +1945,9 @@ local function flight_frame()
   end
   placeplay.draw(game.world_places, game.walker and game.walker.pos or c.pos, assets.person, assets.shadow)
   if game.treasure then game.draw_chests(game.walker and game.walker.pos or c.pos) end
-  if game.enemies then enemies.draw(game.enemies, game.walker and game.walker.pos or c.pos, assets.ashen, world.time().time,
-    assets.shadow) end
+  if game.enemies then
+    enemies.draw(game.enemies, game.walker and game.walker.pos or c.pos, assets.ashen, world.time().time, assets.shadow)
+  end
   if game.story and game.story.azhdar and game.story.beat == "arrival" then -- the Ash Weaver on his dark carpet
     render.draw_model(assets.carpet, { position = world.to_local(game.story.azhdar), rotation = { 0, 45, 0 },
       scale = 1.2 })
